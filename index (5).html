@@ -1,0 +1,3669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TECH SUPPORT — Admin Panel</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#080808;
+  --panel:#111;
+  --panel2:#161616;
+  --border:#292929;
+  --red:#e50914;
+  --red2:#ff2633;
+  --text:#f5f5f5;
+  --muted:#9b9b9b;
+  --green:#20c77a;
+  --yellow:#f0b429;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.login-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  background:
+    radial-gradient(circle at 50% 20%,rgba(229,9,20,.18),transparent 35%),
+    #080808;
+}
+.login-box{
+  width:min(430px,100%);
+  background:#111;
+  border:1px solid #303030;
+  border-top:3px solid var(--red);
+  border-radius:18px;
+  padding:35px;
+  box-shadow:0 25px 80px #000;
+}
+.brand{
+  text-align:center;
+  margin-bottom:30px;
+}
+.brand-logo{
+  width:78px;height:78px;
+  object-fit:contain;
+  border-radius:15px;
+  background:#181818;
+  border:1px solid #333;
+  margin:auto;
+  display:block;
+}
+.brand h1{
+  margin:16px 0 5px;
+  font-size:27px;
+  letter-spacing:2px;
+}
+.brand p{color:var(--muted);margin:0}
+
+.form-group{margin-bottom:18px}
+label{
+  display:block;
+  font-size:13px;
+  color:#bbb;
+  margin-bottom:7px;
+}
+input,select,textarea{
+  width:100%;
+  background:#0b0b0b;
+  border:1px solid #303030;
+  color:#fff;
+  border-radius:9px;
+  padding:12px 13px;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--red);
+  box-shadow:0 0 0 2px rgba(229,9,20,.12);
+}
+textarea{min-height:100px;resize:vertical}
+
+.primary{
+  width:100%;
+  border:0;
+  padding:13px 18px;
+  border-radius:9px;
+  background:var(--red);
+  color:#fff;
+  font-weight:700;
+}
+.primary:hover{background:var(--red2)}
+.secondary{
+  border:1px solid #3a3a3a;
+  background:#181818;
+  color:#fff;
+  padding:10px 15px;
+  border-radius:8px;
+}
+.danger{
+  background:#35080b;
+  border:1px solid #791017;
+  color:#ff5963;
+  padding:9px 13px;
+  border-radius:7px;
+}
+.success{
+  background:#09271c;
+  border:1px solid #155d40;
+  color:#51e6a4;
+  padding:9px 13px;
+  border-radius:7px;
+}
+.msg{
+  margin-top:15px;
+  padding:11px;
+  border-radius:8px;
+  display:none;
+  font-size:13px;
+}
+.msg.error{display:block;background:#30090c;color:#ff6d76}
+.msg.ok{display:block;background:#09271c;color:#55e7a7}
+
+.app{display:none;min-height:100vh}
+.sidebar{
+  position:fixed;
+  left:0;top:0;bottom:0;
+  width:255px;
+  background:#0d0d0d;
+  border-right:1px solid #272727;
+  z-index:20;
+  overflow-y:auto;
+}
+.side-brand{
+  padding:24px 20px;
+  border-bottom:1px solid #252525;
+}
+.side-brand strong{
+  color:#fff;
+  font-size:19px;
+  letter-spacing:2px;
+}
+.side-brand small{
+  display:block;
+  color:var(--red);
+  margin-top:5px;
+}
+.nav{padding:14px}
+.nav button{
+  width:100%;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:#aaa;
+  padding:12px 14px;
+  border-radius:8px;
+  margin-bottom:4px;
+}
+.nav button:hover,
+.nav button.active{
+  background:#22090b;
+  color:#fff;
+  border-left:3px solid var(--red);
+}
+.nav-title{
+  color:#555;
+  font-size:10px;
+  letter-spacing:1.5px;
+  margin:18px 12px 8px;
+}
+.logout{
+  color:#ff5862!important;
+}
+
+.main{
+  margin-left:255px;
+  min-height:100vh;
+}
+.topbar{
+  height:70px;
+  border-bottom:1px solid #242424;
+  background:#0b0b0b;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  position:sticky;
+  top:0;
+  z-index:15;
+}
+.top-title{font-size:18px;font-weight:700}
+.admin-info{color:#aaa;font-size:13px}
+.admin-info b{color:#fff}
+
+.content{padding:28px}
+.section{display:none}
+.section.active{display:block}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:20px;
+  margin-bottom:25px;
+}
+.section-head h2{margin:0 0 6px}
+.section-head p{margin:0;color:#888}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:19px;
+}
+.card-label{
+  color:#888;
+  font-size:12px;
+}
+.card-value{
+  font-size:28px;
+  font-weight:800;
+  margin-top:8px;
+}
+.red-value{color:var(--red)}
+.green-value{color:var(--green)}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  margin-bottom:20px;
+}
+.panel h3{margin-top:0}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.full{grid-column:1/-1}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+.toolbar input,.toolbar select{max-width:240px}
+
+.table-wrap{
+  overflow:auto;
+  border:1px solid #292929;
+  border-radius:10px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:800px;
+}
+th,td{
+  padding:12px;
+  border-bottom:1px solid #252525;
+  text-align:left;
+  font-size:13px;
+  white-space:nowrap;
+}
+th{
+  background:#171717;
+  color:#aaa;
+  font-size:11px;
+  text-transform:uppercase;
+}
+td{color:#ddd}
+tr:hover td{background:#151515}
+
+.badge{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:11px;
+  background:#252525;
+}
+.badge.green{background:#09271c;color:#55e7a7}
+.badge.red{background:#30090c;color:#ff6972}
+.badge.yellow{background:#33290c;color:#f3c653}
+
+.actions{display:flex;gap:6px}
+.actions button{white-space:nowrap}
+
+.upload-box{
+  border:1px dashed #444;
+  border-radius:12px;
+  padding:25px;
+  text-align:center;
+  background:#0c0c0c;
+}
+.preview{
+  width:140px;
+  height:100px;
+  object-fit:contain;
+  background:#151515;
+  border-radius:10px;
+  margin:10px auto;
+  display:block;
+}
+.empty{
+  padding:35px;
+  text-align:center;
+  color:#777;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.78);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:100;
+}
+.modal.open{display:flex}
+.modal-box{
+  width:min(800px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:#121212;
+  border:1px solid #363636;
+  border-top:3px solid var(--red);
+  border-radius:14px;
+  padding:24px;
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+.close{
+  border:0;
+  background:#222;
+  color:#fff;
+  border-radius:7px;
+  padding:8px 12px;
+}
+
+.toast{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:200;
+  background:#151515;
+  border:1px solid #444;
+  border-left:4px solid var(--red);
+  color:#fff;
+  padding:14px 18px;
+  border-radius:9px;
+  display:none;
+  max-width:360px;
+}
+.toast.show{display:block}
+
+@media(max-width:850px){
+  .sidebar{
+    width:70px;
+  }
+  .side-brand strong,
+  .side-brand small,
+  .nav span,
+  .nav-title{display:none}
+  .nav button{text-align:center}
+  .main{margin-left:70px}
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     LOGIN
+===================================================== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="brand">
+      <img id="loginLogo" class="brand-logo" alt="TECH SUPPORT">
+      <h1>TECH SUPPORT</h1>
+      <p>Administrator Control Center</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Admin Email / Username</label>
+        <input id="loginEmail" type="text" required
+               placeholder="Enter admin email">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="loginPassword" type="password" required
+               placeholder="Enter password">
+      </div>
+
+      <button class="primary" type="submit">SECURE LOGIN</button>
+      <div id="loginMsg" class="msg"></div>
+    </form>
+
+    <div style="margin-top:18px;text-align:center">
+      <button id="forgotBtn" class="secondary">
+        Forgot Password?
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     APP
+===================================================== -->
+<div id="app" class="app">
+
+<aside class="sidebar">
+  <div class="side-brand">
+    <strong>TECH SUPPORT</strong>
+    <small>ADMIN CONTROL</small>
+  </div>
+
+  <div class="nav">
+
+    <div class="nav-title">MAIN</div>
+
+    <button class="active" data-section="dashboard">
+      <span>▣ Dashboard</span>
+    </button>
+
+    <button data-section="students">
+      <span>◉ Students</span>
+    </button>
+
+    <button data-section="registrations">
+      <span>▤ Registrations</span>
+    </button>
+
+    <div class="nav-title">ACADEMIC</div>
+
+    <button data-section="materials">
+      <span>▥ Study Material</span>
+    </button>
+
+    <button data-section="quiz">
+      <span>✓ Quiz Management</span>
+    </button>
+
+    <button data-section="special">
+      <span>◆ Special Tests</span>
+    </button>
+
+    <button data-section="results">
+      <span>▤ Results</span>
+    </button>
+
+    <div class="nav-title">COMMUNICATION</div>
+
+    <button data-section="notices">
+      <span>▰ Notices</span>
+    </button>
+
+    <button data-section="queries">
+      <span>✉ Support Queries</span>
+    </button>
+
+    <div class="nav-title">SYSTEM</div>
+
+    <button data-section="branding">
+      <span>◈ Branding</span>
+    </button>
+
+    <button data-section="files">
+      <span>▧ File Manager</span>
+    </button>
+
+    <button data-section="activity">
+      <span>◌ Activity</span>
+    </button>
+
+    <button data-section="settings">
+      <span>⚙ Settings</span>
+    </button>
+
+    <button id="logoutBtn" class="logout">
+      <span>↪ Logout</span>
+    </button>
+
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div class="top-title" id="pageTitle">Dashboard</div>
+  <div class="admin-info">
+    Logged in as <b id="adminName">Admin</b>
+  </div>
+</header>
+
+<div class="content">
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+<section id="dashboard" class="section active">
+
+<div class="section-head">
+  <div>
+    <h2>Dashboard</h2>
+    <p>TECH SUPPORT student system overview</p>
+  </div>
+  <button class="secondary" onclick="loadDashboard()">↻ Refresh</button>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">TOTAL STUDENTS</div>
+    <div id="dTotalStudents" class="card-value red-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">CLASS 11TH</div>
+    <div id="dClass11" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">CLASS 12TH</div>
+    <div id="dClass12" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">ARTS</div>
+    <div id="dArts" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">SCIENCE</div>
+    <div id="dScience" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">COMMERCE</div>
+    <div id="dCommerce" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">ACTIVE STUDENTS</div>
+    <div id="dActive" class="card-value green-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">QUIZZES</div>
+    <div id="dQuiz" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">SPECIAL TESTS</div>
+    <div id="dSpecial" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">PENDING RESULTS</div>
+    <div id="dPending" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">MATERIALS</div>
+    <div id="dMaterials" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">NOTICES</div>
+    <div id="dNotices" class="card-value">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">PENDING QUERIES</div>
+    <div id="dQueries" class="card-value">—</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>System Status</h3>
+  <div id="systemStatus" style="color:#888">
+    Checking database connection...
+  </div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     STUDENTS
+===================================================== -->
+<section id="students" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Student Management</h2>
+    <p>Manage registered students</p>
+  </div>
+  <button class="secondary" onclick="loadStudents()">↻ Refresh</button>
+</div>
+
+<div class="panel">
+
+<div class="toolbar">
+  <input id="studentSearch"
+         placeholder="Search ID / Name / Mobile..."
+         oninput="renderStudents()">
+
+  <select id="studentClassFilter" onchange="renderStudents()">
+    <option value="">All Classes</option>
+    <option value="11th">11th</option>
+    <option value="12th">12th</option>
+  </select>
+
+  <select id="studentStreamFilter" onchange="renderStudents()">
+    <option value="">All Streams</option>
+    <option value="Arts">Arts</option>
+    <option value="Science">Science</option>
+    <option value="Commerce">Commerce</option>
+  </select>
+</div>
+
+<div id="studentsTable"></div>
+
+</div>
+</section>
+
+<!-- =====================================================
+     REGISTRATIONS
+===================================================== -->
+<section id="registrations" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Registration Management</h2>
+    <p>Student registration records</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div id="registrationTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     MATERIALS
+===================================================== -->
+<section id="materials" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Study Material Management</h2>
+    <p>Class and stream based educational content</p>
+  </div>
+</div>
+
+<div class="panel">
+
+<form id="materialForm">
+
+<div class="grid">
+
+<div>
+<label>Material Title *</label>
+<input id="materialTitle" required>
+</div>
+
+<div>
+<label>Subject *</label>
+<input id="materialSubject" required>
+</div>
+
+<div>
+<label>Class *</label>
+<select id="materialClass" required>
+<option value="">Select Class</option>
+<option>11th</option>
+<option>12th</option>
+</select>
+</div>
+
+<div>
+<label>Stream *</label>
+<select id="materialStream" required>
+<option value="">Select Stream</option>
+<option>Arts</option>
+<option>Science</option>
+<option>Commerce</option>
+</select>
+</div>
+
+<div>
+<label>Material Type *</label>
+<select id="materialType" required>
+<option value="PDF">PDF</option>
+<option value="Image">Image</option>
+<option value="Text">Text</option>
+<option value="Link">External Link</option>
+</select>
+</div>
+
+<div>
+<label>Chapter / Topic</label>
+<input id="materialTopic">
+</div>
+
+<div class="full">
+<label>Description</label>
+<textarea id="materialDescription"></textarea>
+</div>
+
+<div class="full">
+<label>File</label>
+<input id="materialFile" type="file">
+</div>
+
+<div class="full">
+<label>External URL (optional)</label>
+<input id="materialUrl" type="url"
+       placeholder="https://...">
+</div>
+
+</div>
+
+<button class="primary" style="margin-top:15px;width:auto"
+        type="submit">
+ADD STUDY MATERIAL
+</button>
+
+<div id="materialMsg" class="msg"></div>
+
+</form>
+</div>
+
+<div class="panel">
+<h3>Existing Materials</h3>
+<div id="materialsTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     QUIZ
+===================================================== -->
+<section id="quiz" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Quiz Management</h2>
+    <p>Create class and stream based instant-result quizzes</p>
+  </div>
+  <button class="secondary" onclick="loadQuizzes()">↻ Refresh</button>
+</div>
+
+<div class="panel">
+
+<form id="quizForm">
+
+<div class="grid">
+
+<div>
+<label>Quiz Name *</label>
+<input id="quizTitle" required>
+</div>
+
+<div>
+<label>Subject</label>
+<input id="quizSubject">
+</div>
+
+<div>
+<label>Class</label>
+<select id="quizClass">
+<option value="All">All</option>
+<option>11th</option>
+<option>12th</option>
+</select>
+</div>
+
+<div>
+<label>Stream</label>
+<select id="quizStream">
+<option value="All">All</option>
+<option>Arts</option>
+<option>Science</option>
+<option>Commerce</option>
+</select>
+</div>
+
+<div>
+<label>Duration (minutes)</label>
+<input id="quizDuration" type="number" value="30" min="1">
+</div>
+
+<div class="full">
+<label>Description</label>
+<textarea id="quizDescription"></textarea>
+</div>
+
+</div>
+
+<button class="primary" style="width:auto" type="submit">
+CREATE QUIZ
+</button>
+
+<div id="quizMsg" class="msg"></div>
+
+</form>
+
+</div>
+
+<div class="panel">
+<h3>Quiz List</h3>
+<div id="quizTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     SPECIAL TEST
+===================================================== -->
+<section id="special" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Special Test Management</h2>
+    <p>Scheduled examination control center</p>
+  </div>
+  <button class="secondary" onclick="loadSpecialTests()">↻ Refresh</button>
+</div>
+
+<div class="panel">
+
+<form id="specialForm">
+
+<div class="grid">
+
+<div>
+<label>Test Name *</label>
+<input id="specialTitle" required>
+</div>
+
+<div>
+<label>Subject</label>
+<input id="specialSubject">
+</div>
+
+<div>
+<label>Class *</label>
+<select id="specialClass" required>
+<option value="">Select Class</option>
+<option>11th</option>
+<option>12th</option>
+</select>
+</div>
+
+<div>
+<label>Stream *</label>
+<select id="specialStream" required>
+<option value="">Select Stream</option>
+<option>Arts</option>
+<option>Science</option>
+<option>Commerce</option>
+</select>
+</div>
+
+<div>
+<label>Starting Date *</label>
+<input id="specialStartDate" type="date" required>
+</div>
+
+<div>
+<label>Starting Time *</label>
+<input id="specialStartTime" type="time" required>
+</div>
+
+<div>
+<label>Ending Date *</label>
+<input id="specialEndDate" type="date" required>
+</div>
+
+<div>
+<label>Ending Time *</label>
+<input id="specialEndTime" type="time" required>
+</div>
+
+<div>
+<label>Duration Minutes</label>
+<input id="specialDuration" type="number" min="1">
+</div>
+
+<div class="full">
+<label>Instructions</label>
+<textarea id="specialInstructions"></textarea>
+</div>
+
+</div>
+
+<button class="primary" style="width:auto" type="submit">
+CREATE SPECIAL TEST
+</button>
+
+<div id="specialMsg" class="msg"></div>
+
+</form>
+</div>
+
+<div class="panel">
+<h3>Special Tests</h3>
+<div id="specialTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     RESULTS
+===================================================== -->
+<section id="results" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Result Management</h2>
+    <p>Special test result control</p>
+  </div>
+</div>
+
+<div class="panel">
+<div id="resultsTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     NOTICES
+===================================================== -->
+<section id="notices" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Notice / Announcement Management</h2>
+    <p>Publish information to students</p>
+  </div>
+</div>
+
+<div class="panel">
+
+<form id="noticeForm">
+
+<div class="grid">
+
+<div>
+<label>Notice Title *</label>
+<input id="noticeTitle" required>
+</div>
+
+<div>
+<label>Target Class</label>
+<select id="noticeClass">
+<option value="">All Classes</option>
+<option>11th</option>
+<option>12th</option>
+</select>
+</div>
+
+<div>
+<label>Target Stream</label>
+<select id="noticeStream">
+<option value="">All Streams</option>
+<option>Arts</option>
+<option>Science</option>
+<option>Commerce</option>
+</select>
+</div>
+
+<div>
+<label>Image URL</label>
+<input id="noticeImage" type="url">
+</div>
+
+<div class="full">
+<label>Description / Notice Text</label>
+<textarea id="noticeDescription"></textarea>
+</div>
+
+</div>
+
+<button class="primary" style="width:auto" type="submit">
+PUBLISH NOTICE
+</button>
+
+<div id="noticeMsg" class="msg"></div>
+
+</form>
+</div>
+
+<div class="panel">
+<h3>Published / Saved Notices</h3>
+<div id="noticesTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     QUERIES
+===================================================== -->
+<section id="queries" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Help & Support</h2>
+    <p>Student queries and admin replies</p>
+  </div>
+  <button class="secondary" onclick="loadQueries()">↻ Refresh</button>
+</div>
+
+<div class="panel">
+<div id="queriesTable"></div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     BRANDING
+===================================================== -->
+<section id="branding" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Official Branding</h2>
+    <p>Logo and Sonpal Signature used across documents</p>
+  </div>
+</div>
+
+<div class="grid">
+
+<div class="panel">
+<h3>Official Website Logo</h3>
+
+<div class="upload-box">
+
+<img id="currentLogo" class="preview" alt="Official Logo">
+
+<input id="logoFile" type="file"
+       accept="image/png,image/jpeg,image/webp">
+
+<br><br>
+
+<button class="primary" style="width:auto"
+        onclick="uploadBranding('logo')">
+UPLOAD & SET OFFICIAL LOGO
+</button>
+
+<p style="color:#777;font-size:12px">
+This logo becomes the official logo for supported documents.
+</p>
+
+</div>
+</div>
+
+<div class="panel">
+<h3>Sonpal Signature</h3>
+
+<div class="upload-box">
+
+<img id="currentSignature" class="preview"
+     alt="Official Signature">
+
+<input id="signatureFile" type="file"
+       accept="image/png,image/jpeg,image/webp">
+
+<br><br>
+
+<button class="primary" style="width:auto"
+        onclick="uploadBranding('signature')">
+UPLOAD & SET OFFICIAL SIGNATURE
+</button>
+
+<p style="color:#777;font-size:12px">
+Used automatically in supported slips, ID cards and results.
+</p>
+
+</div>
+</div>
+
+</div>
+
+</section>
+
+<!-- =====================================================
+     FILE MANAGER
+===================================================== -->
+<section id="files" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>File Manager</h2>
+    <p>Storage bucket overview</p>
+  </div>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<div class="card-label">BRANDING</div>
+<div class="card-value">Logo / Signature</div>
+</div>
+
+<div class="card">
+<div class="card-label">STUDY MATERIALS</div>
+<div class="card-value">Educational Files</div>
+</div>
+
+<div class="card">
+<div class="card-label">NOTICES</div>
+<div class="card-value">Notice Files</div>
+</div>
+
+<div class="card">
+<div class="card-label">STUDENT PHOTOS</div>
+<div class="card-value">Student Documents</div>
+</div>
+
+</div>
+
+<div class="panel">
+<p style="color:#888">
+Storage operations are connected to the existing Supabase buckets:
+<strong>branding</strong>,
+<strong>study-materials</strong>,
+<strong>notices</strong>,
+<strong>student-photos</strong>,
+<strong>registration-slips</strong>.
+</p>
+</div>
+
+</section>
+
+<!-- =====================================================
+     ACTIVITY
+===================================================== -->
+<section id="activity" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Admin Activity</h2>
+    <p>Current administrative session information</p>
+  </div>
+</div>
+
+<div class="panel">
+<div id="activityInfo">
+Loading...
+</div>
+</div>
+
+</section>
+
+<!-- =====================================================
+     SETTINGS
+===================================================== -->
+<section id="settings" class="section">
+
+<div class="section-head">
+  <div>
+    <h2>Website Settings</h2>
+    <p>Basic TECH SUPPORT configuration</p>
+  </div>
+</div>
+
+<div class="panel">
+
+<form id="settingsForm">
+
+<div class="grid">
+
+<div>
+<label>Website Name</label>
+<input id="websiteName" value="TECH SUPPORT">
+</div>
+
+<div>
+<label>Support Email</label>
+<input id="supportEmail" type="email">
+</div>
+
+<div>
+<label>Support Mobile</label>
+<input id="supportMobile">
+</div>
+
+<div>
+<label>Website Status</label>
+<select id="websiteStatus">
+<option value="online">Online</option>
+<option value="maintenance">Maintenance</option>
+</select>
+</div>
+
+<div class="full">
+<label>Support Information</label>
+<textarea id="supportInfo"></textarea>
+</div>
+
+</div>
+
+<button class="primary" style="width:auto">
+SAVE SETTINGS
+</button>
+
+<div id="settingsMsg" class="msg"></div>
+
+</form>
+
+</div>
+
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- =====================================================
+     MODAL
+===================================================== -->
+<div id="modal" class="modal">
+<div class="modal-box">
+<div class="modal-head">
+<h3 id="modalTitle">Details</h3>
+<button class="close" onclick="closeModal()">×</button>
+</div>
+<div id="modalBody"></div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =====================================================
+   SUPABASE
+===================================================== */
+
+const SUPABASE_URL =
+  "https://dehgjivefnaeeikrnavc.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_HL4IF0LGlV1T3ACQfi6OKA_0J9tU-XY";
+
+const supabaseClient =
+  window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+/* =====================================================
+   GLOBAL STATE
+===================================================== */
+
+let currentUser = null;
+let currentAdmin = null;
+let students = [];
+let materials = [];
+let quizzes = [];
+let specialTests = [];
+let queries = [];
+let notices = [];
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function esc(value){
+  if(value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+function toast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),3500);
+}
+
+function setMsg(id,message,type="error"){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.className="msg "+(type==="ok"?"ok":"error");
+  el.textContent=message;
+}
+
+function clearMsg(id){
+  const el=document.getElementById(id);
+  if(el){
+    el.className="msg";
+    el.textContent="";
+  }
+}
+
+function showModal(title,html){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("open");
+}
+
+function formatDate(v){
+  if(!v)return "—";
+  try{return new Date(v).toLocaleString("en-IN");}
+  catch{return v}
+}
+
+function safeArray(v){
+  return Array.isArray(v)?v:[];
+}
+
+/* =====================================================
+   AUTH
+===================================================== */
+
+async function checkSession(){
+
+  const {data,error} =
+    await supabaseClient.auth.getSession();
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  if(data.session){
+    currentUser=data.session.user;
+
+    const ok=await loadAdmin();
+
+    if(ok){
+      openApp();
+    }else{
+      await supabaseClient.auth.signOut();
+    }
+  }
+}
+
+async function loadAdmin(){
+
+  if(!currentUser)return false;
+
+  const {data,error} =
+    await supabaseClient
+      .from("admin_users")
+      .select("id,full_name,role,is_active,created_at,updated_at")
+      .eq("id",currentUser.id)
+      .maybeSingle();
+
+  if(error){
+    console.error(error);
+    toast("Admin verification failed");
+    return false;
+  }
+
+  if(!data){
+    toast("Admin account not found");
+    return false;
+  }
+
+  if(data.is_active !== true){
+    toast("Admin account is inactive");
+    return false;
+  }
+
+  currentAdmin=data;
+  document.getElementById("adminName").textContent =
+    data.full_name || currentUser.email || "Admin";
+
+  return true;
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  const email=
+    document.getElementById("loginEmail").value.trim();
+
+  const password=
+    document.getElementById("loginPassword").value;
+
+  clearMsg("loginMsg");
+
+  const {data,error} =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if(error){
+    setMsg("loginMsg",error.message);
+    return;
+  }
+
+  currentUser=data.user;
+
+  const ok=await loadAdmin();
+
+  if(!ok){
+    await supabaseClient.auth.signOut();
+    setMsg(
+      "loginMsg",
+      "This account is not authorized as an active Admin."
+    );
+    return;
+  }
+
+  openApp();
+});
+
+document.getElementById("forgotBtn")
+.addEventListener("click",async()=>{
+
+  const email=
+    document.getElementById("loginEmail").value.trim();
+
+  if(!email){
+    setMsg(
+      "loginMsg",
+      "Enter your admin email first."
+    );
+    return;
+  }
+
+  const {error}=
+    await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:window.location.href
+      }
+    );
+
+  if(error){
+    setMsg("loginMsg",error.message);
+  }else{
+    setMsg(
+      "loginMsg",
+      "Password reset email sent.",
+      "ok"
+    );
+  }
+});
+
+document.getElementById("logoutBtn")
+.addEventListener("click",async()=>{
+
+  await supabaseClient.auth.signOut();
+
+  currentUser=null;
+  currentAdmin=null;
+
+  document.getElementById("app").style.display="none";
+  document.getElementById("loginScreen").style.display="flex";
+});
+
+/* =====================================================
+   APP OPEN
+===================================================== */
+
+function openApp(){
+
+  document.getElementById("loginScreen")
+    .style.display="none";
+
+  document.getElementById("app")
+    .style.display="block";
+
+  loadBranding();
+  loadDashboard();
+}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+const sectionTitles={
+  dashboard:"Dashboard",
+  students:"Student Management",
+  registrations:"Registration Management",
+  materials:"Study Material Management",
+  quiz:"Quiz Management",
+  special:"Special Test Management",
+  results:"Result Management",
+  notices:"Notice Management",
+  queries:"Help & Support",
+  branding:"Official Branding",
+  files:"File Manager",
+  activity:"Admin Activity",
+  settings:"Website Settings"
+};
+
+document.querySelectorAll(".nav button[data-section]")
+.forEach(btn=>{
+
+  btn.addEventListener("click",()=>{
+
+    const id=btn.dataset.section;
+
+    document.querySelectorAll(".nav button")
+      .forEach(x=>x.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    document.querySelectorAll(".section")
+      .forEach(x=>x.classList.remove("active"));
+
+    const section=document.getElementById(id);
+
+    if(section)section.classList.add("active");
+
+    document.getElementById("pageTitle")
+      .textContent=sectionTitles[id]||"Admin Panel";
+
+    if(id==="dashboard")loadDashboard();
+    if(id==="students")loadStudents();
+    if(id==="registrations")loadRegistrations();
+    if(id==="materials")loadMaterials();
+    if(id==="quiz")loadQuizzes();
+    if(id==="special")loadSpecialTests();
+    if(id==="results")loadResults();
+    if(id==="notices")loadNotices();
+    if(id==="queries")loadQueries();
+    if(id==="branding")loadBranding();
+    if(id==="activity")loadActivity();
+  });
+});
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+async function countTable(table){
+
+  const {count,error}=
+    await supabaseClient
+      .from(table)
+      .select("*",{count:"exact",head:true});
+
+  if(error){
+    console.warn(table,error.message);
+    return 0;
+  }
+
+  return count||0;
+}
+
+async function loadDashboard(){
+
+  const status=document.getElementById("systemStatus");
+
+  try{
+
+    const results=await Promise.all([
+      countTable("students"),
+      countTable("quizzes"),
+      countTable("special_tests"),
+      countTable("study_materials"),
+      countTable("notices"),
+      countTable("support_queries")
+    ]);
+
+    const [
+      totalStudents,
+      quizCount,
+      specialCount,
+      materialCount,
+      noticeCount,
+      queryCount
+    ]=results;
+
+    document.getElementById("dTotalStudents")
+      .textContent=totalStudents;
+
+    document.getElementById("dQuiz")
+      .textContent=quizCount;
+
+    document.getElementById("dSpecial")
+      .textContent=specialCount;
+
+    document.getElementById("dMaterials")
+      .textContent=materialCount;
+
+    document.getElementById("dNotices")
+      .textContent=noticeCount;
+
+    document.getElementById("dQueries")
+      .textContent=queryCount;
+
+    const {data:studentData,error:studentError}=
+      await supabaseClient
+        .from("students")
+        .select("*");
+
+    if(!studentError && studentData){
+
+      const rows=studentData;
+
+      document.getElementById("dClass11")
+        .textContent=
+        rows.filter(x=>
+          String(x.class||x.student_class||"")
+          .toLowerCase()==="11th"
+        ).length;
+
+      document.getElementById("dClass12")
+        .textContent=
+        rows.filter(x=>
+          String(x.class||x.student_class||"")
+          .toLowerCase()==="12th"
+        ).length;
+
+      document.getElementById("dArts")
+        .textContent=
+        rows.filter(x=>
+          String(x.stream||"")
+          .toLowerCase()==="arts"
+        ).length;
+
+      document.getElementById("dScience")
+        .textContent=
+        rows.filter(x=>
+          String(x.stream||"")
+          .toLowerCase()==="science"
+        ).length;
+
+      document.getElementById("dCommerce")
+        .textContent=
+        rows.filter(x=>
+          String(x.stream||"")
+          .toLowerCase()==="commerce"
+        ).length;
+
+      document.getElementById("dActive")
+        .textContent=
+        rows.filter(x=>
+          x.account_status==="active" ||
+          x.is_active===true ||
+          !x.account_status && x.is_active!==false
+        ).length;
+    }
+
+    status.innerHTML=
+      '<span class="badge green">CONNECTED</span> '+
+      'Supabase database connection is working.';
+
+  }catch(err){
+
+    console.error(err);
+
+    status.innerHTML=
+      '<span class="badge red">ERROR</span> '+
+      esc(err.message);
+  }
+}
+
+/* =====================================================
+   STUDENTS
+===================================================== */
+
+async function loadStudents(){
+
+  const target=
+    document.getElementById("studentsTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading students...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("students")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  students=safeArray(data);
+  renderStudents();
+}
+
+function studentValue(s,...keys){
+
+  for(const k of keys){
+    if(s[k]!==undefined && s[k]!==null)
+      return s[k];
+  }
+
+  return "";
+}
+
+function renderStudents(){
+
+  const target=
+    document.getElementById("studentsTable");
+
+  const search=
+    document.getElementById("studentSearch")
+      .value.toLowerCase().trim();
+
+  const cls=
+    document.getElementById("studentClassFilter").value;
+
+  const stream=
+    document.getElementById("studentStreamFilter").value;
+
+  let rows=students.filter(s=>{
+
+    const id=String(studentValue(
+      s,"student_id","student_code","id"
+    )).toLowerCase();
+
+    const name=String(studentValue(
+      s,"name","full_name","student_name"
+    )).toLowerCase();
+
+    const mobile=String(studentValue(
+      s,"mobile","mobile_number","phone"
+    )).toLowerCase();
+
+    const sc=String(studentValue(
+      s,"class","student_class"
+    ));
+
+    const ss=String(studentValue(s,"stream"));
+
+    return (!search ||
+      id.includes(search) ||
+      name.includes(search) ||
+      mobile.includes(search)
+    ) &&
+    (!cls || sc===cls) &&
+    (!stream || ss===stream);
+  });
+
+  if(!rows.length){
+    target.innerHTML=
+      '<div class="empty">No students found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Student ID</th>
+    <th>Name</th>
+    <th>Mobile</th>
+    <th>Class</th>
+    <th>Board</th>
+    <th>Stream</th>
+    <th>Status</th>
+    <th>Registered</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  rows.forEach(s=>{
+
+    const id=studentValue(
+      s,"student_id","student_code","id"
+    );
+
+    const name=studentValue(
+      s,"name","full_name","student_name"
+    );
+
+    const mobile=studentValue(
+      s,"mobile","mobile_number","phone"
+    );
+
+    const cls=studentValue(
+      s,"class","student_class"
+    );
+
+    const board=studentValue(s,"board");
+    const stream=studentValue(s,"stream");
+
+    const status=
+      s.account_status ||
+      (s.is_active===false?"inactive":"active");
+
+    html+=`
+    <tr>
+      <td><b>${esc(id)}</b></td>
+      <td>${esc(name)}</td>
+      <td>${esc(mobile)}</td>
+      <td>${esc(cls)}</td>
+      <td>${esc(board)}</td>
+      <td>${esc(stream)}</td>
+      <td>
+        <span class="badge ${status==="active"?"green":"red"}">
+          ${esc(status)}
+        </span>
+      </td>
+      <td>${esc(formatDate(s.created_at))}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary"
+            onclick='viewStudent(${JSON.stringify(s)})'>
+            View
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+function viewStudent(student){
+
+  let html="<div class='grid'>";
+
+  Object.entries(student).forEach(([key,value])=>{
+
+    if(key==="password" || key==="password_hash")
+      return;
+
+    html+=`
+      <div>
+        <label>${esc(key)}</label>
+        <div style="padding:10px;background:#0b0b0b;border:1px solid #292929;border-radius:8px">
+          ${esc(value)}
+        </div>
+      </div>`;
+  });
+
+  html+="</div>";
+
+  showModal("Student Details",html);
+}
+
+/* =====================================================
+   REGISTRATIONS
+===================================================== */
+
+async function loadRegistrations(){
+
+  const target=
+    document.getElementById("registrationTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading registration records...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("students")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  if(!data.length){
+    target.innerHTML=
+      '<div class="empty">No registrations found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Student ID</th>
+    <th>Name</th>
+    <th>Class</th>
+    <th>Board</th>
+    <th>Stream</th>
+    <th>Registration Date</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  data.forEach(s=>{
+
+    html+=`
+    <tr>
+      <td>${esc(studentValue(s,"student_id","student_code","id"))}</td>
+      <td>${esc(studentValue(s,"name","full_name","student_name"))}</td>
+      <td>${esc(studentValue(s,"class","student_class"))}</td>
+      <td>${esc(s.board)}</td>
+      <td>${esc(s.stream)}</td>
+      <td>${esc(formatDate(s.created_at))}</td>
+      <td>
+        <button class="secondary"
+          onclick='viewStudent(${JSON.stringify(s)})'>
+          View
+        </button>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+/* =====================================================
+   MATERIALS
+===================================================== */
+
+document.getElementById("materialForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  clearMsg("materialMsg");
+
+  const title=
+    document.getElementById("materialTitle").value.trim();
+
+  const subject=
+    document.getElementById("materialSubject").value.trim();
+
+  const cls=
+    document.getElementById("materialClass").value;
+
+  const stream=
+    document.getElementById("materialStream").value;
+
+  const type=
+    document.getElementById("materialType").value;
+
+  const description=
+    document.getElementById("materialDescription").value.trim();
+
+  const externalUrl=
+    document.getElementById("materialUrl").value.trim();
+
+  const topic=
+    document.getElementById("materialTopic").value.trim();
+
+  const file=
+    document.getElementById("materialFile").files[0];
+
+  let fileUrl=null;
+  let fileName=null;
+
+  try{
+
+    if(file){
+
+      const path=
+        "admin/"+Date.now()+"-"+file.name
+          .replace(/[^a-zA-Z0-9._-]/g,"_");
+
+      const {error:uploadError}=
+        await supabaseClient.storage
+          .from("study-materials")
+          .upload(path,file,{upsert:true});
+
+      if(uploadError)throw uploadError;
+
+      const {data:urlData}=
+        supabaseClient.storage
+          .from("study-materials")
+          .getPublicUrl(path);
+
+      fileUrl=urlData.publicUrl;
+      fileName=file.name;
+    }
+
+    const payload={
+      title,
+      subject,
+      class:cls,
+      stream,
+      material_type:type,
+      description:
+        topic
+        ? "Topic: "+topic+
+          (description?"\n"+description:"")
+        : description,
+      file_url:fileUrl,
+      file_name:fileName,
+      external_url:externalUrl || null,
+      is_published:true
+    };
+
+    const {error}=
+      await supabaseClient
+        .from("study_materials")
+        .insert(payload);
+
+    if(error)throw error;
+
+    setMsg(
+      "materialMsg",
+      "Study material added successfully.",
+      "ok"
+    );
+
+    this.reset();
+    loadMaterials();
+    loadDashboard();
+
+  }catch(err){
+
+    console.error(err);
+
+    setMsg(
+      "materialMsg",
+      "Material error: "+err.message
+    );
+  }
+});
+
+async function loadMaterials(){
+
+  const target=
+    document.getElementById("materialsTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading materials...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("study_materials")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  materials=safeArray(data);
+
+  if(!materials.length){
+    target.innerHTML=
+      '<div class="empty">No study materials found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Title</th>
+    <th>Subject</th>
+    <th>Class</th>
+    <th>Stream</th>
+    <th>Type</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  materials.forEach(m=>{
+
+    html+=`
+    <tr>
+      <td>${esc(m.title)}</td>
+      <td>${esc(m.subject)}</td>
+      <td>${esc(m.class)}</td>
+      <td>${esc(m.stream)}</td>
+      <td>${esc(m.material_type)}</td>
+      <td>
+        <span class="badge ${m.is_published!==false?"green":"red"}">
+          ${m.is_published!==false?"Published":"Hidden"}
+        </span>
+      </td>
+      <td>
+        <div class="actions">
+          ${m.file_url?
+            `<a class="secondary" href="${esc(m.file_url)}" target="_blank">Open</a>`:""}
+          ${m.external_url?
+            `<a class="secondary" href="${esc(m.external_url)}" target="_blank">Link</a>`:""}
+          <button class="danger"
+            onclick="deleteMaterial('${esc(m.id)}')">
+            Delete
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+async function deleteMaterial(id){
+
+  if(!confirm("Delete this study material?"))return;
+
+  const {error}=
+    await supabaseClient
+      .from("study_materials")
+      .delete()
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Material deleted");
+  loadMaterials();
+  loadDashboard();
+}
+
+/* =====================================================
+   QUIZ
+===================================================== */
+
+document.getElementById("quizForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  clearMsg("quizMsg");
+
+  try{
+
+    const payload={
+      title:
+        document.getElementById("quizTitle").value.trim(),
+
+      description:
+        document.getElementById("quizDescription").value.trim(),
+
+      class:
+        document.getElementById("quizClass").value,
+
+      stream:
+        document.getElementById("quizStream").value,
+
+      duration_minutes:
+        Number(document.getElementById("quizDuration").value)||30,
+
+      total_questions:0,
+      published:false,
+      is_published:false,
+
+      subject:
+        document.getElementById("quizSubject").value.trim()
+        ||null
+    };
+
+    const {data,error}=
+      await supabaseClient
+        .from("quizzes")
+        .insert(payload)
+        .select()
+        .single();
+
+    if(error)throw error;
+
+    setMsg(
+      "quizMsg",
+      "Quiz created. Add questions from the Quiz list.",
+      "ok"
+    );
+
+    this.reset();
+
+    document.getElementById("quizDuration").value=30;
+
+    loadQuizzes();
+    loadDashboard();
+
+    if(data)openQuizBuilder(data);
+
+  }catch(err){
+
+    console.error(err);
+
+    setMsg(
+      "quizMsg",
+      "Quiz error: "+err.message
+    );
+  }
+});
+
+async function loadQuizzes(){
+
+  const target=
+    document.getElementById("quizTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading quizzes...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("quizzes")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  quizzes=safeArray(data);
+
+  if(!quizzes.length){
+    target.innerHTML=
+      '<div class="empty">No quizzes found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Quiz</th>
+    <th>Class</th>
+    <th>Stream</th>
+    <th>Subject</th>
+    <th>Questions</th>
+    <th>Published</th>
+    <th>Actions</th>
+  </tr>
+  </thead><tbody>`;
+
+  quizzes.forEach(q=>{
+
+    html+=`
+    <tr>
+      <td><b>${esc(q.title)}</b></td>
+      <td>${esc(q.class)}</td>
+      <td>${esc(q.stream)}</td>
+      <td>${esc(q.subject)}</td>
+      <td>${esc(q.total_questions)}</td>
+      <td>
+        <span class="badge ${q.published||q.is_published?"green":"yellow"}">
+          ${q.published||q.is_published?"YES":"DRAFT"}
+        </span>
+      </td>
+      <td>
+        <div class="actions">
+          <button class="secondary"
+            onclick='openQuizBuilder(${JSON.stringify(q)})'>
+            Questions
+          </button>
+          <button class="secondary"
+            onclick="toggleQuiz('${q.id}',${!!(q.published||q.is_published)})">
+            ${q.published||q.is_published?"Unpublish":"Publish"}
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+async function toggleQuiz(id,current){
+
+  const patch={
+    published:!current,
+    is_published:!current
+  };
+
+  const {error}=
+    await supabaseClient
+      .from("quizzes")
+      .update(patch)
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Quiz status updated");
+  loadQuizzes();
+}
+
+async function openQuizBuilder(q){
+
+  const {data,error}=
+    await supabaseClient
+      .from("quiz_questions")
+      .select("*")
+      .eq("quiz_id",q.id)
+      .order("id");
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  let rows="";
+
+  safeArray(data).forEach((x,i)=>{
+
+    rows+=`
+    <div class="panel" style="margin-top:12px">
+      <b>Q${i+1}. ${esc(x.question || x.question_text)}</b>
+      <div style="margin-top:8px;color:#999">
+        A: ${esc(x.option_a)} |
+        B: ${esc(x.option_b)} |
+        C: ${esc(x.option_c)} |
+        D: ${esc(x.option_d)}
+      </div>
+      <div style="margin-top:7px;color:#55e7a7">
+        Correct: ${esc(x.correct_answer)}
+        • ${esc(x.marks)} marks
+      </div>
+      <button class="danger"
+        style="margin-top:10px"
+        onclick="deleteQuizQuestion(${x.id},${q.id})">
+        Delete
+      </button>
+    </div>`;
+  });
+
+  showModal(
+    "Quiz Builder — "+q.title,
+    `
+    <form id="questionForm">
+      <div class="grid">
+
+      <div class="full">
+      <label>Question *</label>
+      <textarea id="qqQuestion" required></textarea>
+      </div>
+
+      <div>
+      <label>Option A *</label>
+      <input id="qqA" required>
+      </div>
+
+      <div>
+      <label>Option B *</label>
+      <input id="qqB" required>
+      </div>
+
+      <div>
+      <label>Option C *</label>
+      <input id="qqC" required>
+      </div>
+
+      <div>
+      <label>Option D *</label>
+      <input id="qqD" required>
+      </div>
+
+      <div>
+      <label>Correct Answer *</label>
+      <select id="qqCorrect">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+      </select>
+      </div>
+
+      <div>
+      <label>Marks</label>
+      <input id="qqMarks" type="number" value="2" min="1">
+      </div>
+
+      </div>
+
+      <button class="primary"
+        style="width:auto;margin-top:15px">
+        ADD QUESTION
+      </button>
+    </form>
+
+    <hr style="border-color:#292929;margin:25px 0">
+
+    <h4>Existing Questions</h4>
+
+    ${rows || '<div class="empty">No questions yet.</div>'}
+    `
+  );
+
+  document.getElementById("questionForm")
+  .addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const payload={
+      quiz_id:q.id,
+      question:
+        document.getElementById("qqQuestion").value.trim(),
+      question_text:
+        document.getElementById("qqQuestion").value.trim(),
+      option_a:
+        document.getElementById("qqA").value.trim(),
+      option_b:
+        document.getElementById("qqB").value.trim(),
+      option_c:
+        document.getElementById("qqC").value.trim(),
+      option_d:
+        document.getElementById("qqD").value.trim(),
+      correct_answer:
+        document.getElementById("qqCorrect").value,
+      marks:
+        Number(document.getElementById("qqMarks").value)||2
+    };
+
+    const {error}=await supabaseClient
+      .from("quiz_questions")
+      .insert(payload);
+
+    if(error){
+      toast(error.message);
+      return;
+    }
+
+    const {count}=await supabaseClient
+      .from("quiz_questions")
+      .select("*",{count:"exact",head:true})
+      .eq("quiz_id",q.id);
+
+    await supabaseClient
+      .from("quizzes")
+      .update({
+        total_questions:count||0
+      })
+      .eq("id",q.id);
+
+    toast("Question added");
+
+    closeModal();
+    loadQuizzes();
+  });
+}
+
+async function deleteQuizQuestion(id,quizId){
+
+  if(!confirm("Delete this question?"))return;
+
+  const {error}=
+    await supabaseClient
+      .from("quiz_questions")
+      .delete()
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  const {count}=await supabaseClient
+    .from("quiz_questions")
+    .select("*",{count:"exact",head:true})
+    .eq("quiz_id",quizId);
+
+  await supabaseClient
+    .from("quizzes")
+    .update({
+      total_questions:count||0
+    })
+    .eq("id",quizId);
+
+  toast("Question deleted");
+  closeModal();
+  loadQuizzes();
+}
+
+/* =====================================================
+   SPECIAL TESTS
+===================================================== */
+
+document.getElementById("specialForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  clearMsg("specialMsg");
+
+  try{
+
+    const startDate=
+      document.getElementById("specialStartDate").value;
+
+    const startTime=
+      document.getElementById("specialStartTime").value;
+
+    const endDate=
+      document.getElementById("specialEndDate").value;
+
+    const endTime=
+      document.getElementById("specialEndTime").value;
+
+    const startAt=
+      `${startDate}T${startTime}:00`;
+
+    const endAt=
+      `${endDate}T${endTime}:00`;
+
+    const payload={
+
+      title:
+        document.getElementById("specialTitle").value.trim(),
+
+      subject:
+        document.getElementById("specialSubject").value.trim()
+        ||null,
+
+      class:
+        document.getElementById("specialClass").value,
+
+      stream:
+        document.getElementById("specialStream").value,
+
+      start_date:startDate,
+      start_time:startTime,
+      end_date:endDate,
+      end_time:endTime,
+
+      start_at:startAt,
+      end_at:endAt,
+
+      duration_minutes:
+        Number(document.getElementById("specialDuration").value)
+        ||null,
+
+      total_questions:0,
+      total_marks:0,
+
+      status:"draft",
+      is_published:false,
+
+      instructions:
+        document.getElementById("specialInstructions").value.trim()
+        ||null,
+
+      created_by:
+        currentUser ? currentUser.id : null
+    };
+
+    const {data,error}=
+      await supabaseClient
+        .from("special_tests")
+        .insert(payload)
+        .select()
+        .single();
+
+    if(error)throw error;
+
+    setMsg(
+      "specialMsg",
+      "Special Test created successfully. Add questions next.",
+      "ok"
+    );
+
+    this.reset();
+
+    loadSpecialTests();
+    loadDashboard();
+
+    if(data)openSpecialBuilder(data);
+
+  }catch(err){
+
+    console.error(err);
+
+    setMsg(
+      "specialMsg",
+      "Special Test error: "+err.message
+    );
+  }
+});
+
+async function loadSpecialTests(){
+
+  const target=
+    document.getElementById("specialTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading special tests...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("special_tests")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  specialTests=safeArray(data);
+
+  if(!specialTests.length){
+    target.innerHTML=
+      '<div class="empty">No Special Tests found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Test</th>
+    <th>Class</th>
+    <th>Stream</th>
+    <th>Schedule</th>
+    <th>Questions</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr>
+  </thead><tbody>`;
+
+  specialTests.forEach(t=>{
+
+    const published=t.is_published===true;
+
+    html+=`
+    <tr>
+      <td><b>${esc(t.title)}</b></td>
+      <td>${esc(t.class)}</td>
+      <td>${esc(t.stream)}</td>
+      <td>
+        ${esc(t.start_date)} ${esc(t.start_time)}
+        →
+        ${esc(t.end_date)} ${esc(t.end_time)}
+      </td>
+      <td>${esc(t.total_questions||0)}</td>
+      <td>
+        <span class="badge ${published?"green":"yellow"}">
+          ${published?"PUBLISHED":"DRAFT"}
+        </span>
+      </td>
+      <td>
+        <div class="actions">
+          <button class="secondary"
+            onclick='openSpecialBuilder(${JSON.stringify(t)})'>
+            Questions
+          </button>
+
+          <button class="secondary"
+            onclick="toggleSpecial('${t.id}',${published})">
+            ${published?"Unpublish":"Publish"}
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+async function toggleSpecial(id,current){
+
+  const {error}=
+    await supabaseClient
+      .from("special_tests")
+      .update({
+        is_published:!current,
+        status:!current?"scheduled":"draft"
+      })
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Special Test status updated");
+  loadSpecialTests();
+}
+
+async function openSpecialBuilder(test){
+
+  const {data,error}=
+    await supabaseClient
+      .from("special_test_questions")
+      .select("*")
+      .eq("test_id",test.id)
+      .order("question_order");
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  let rows="";
+
+  safeArray(data).forEach((q,i)=>{
+
+    rows+=`
+    <div class="panel">
+      <b>Q${i+1}. ${esc(q.question_text)}</b>
+
+      <div style="margin-top:8px;color:#999">
+        A: ${esc(q.option_a)} |
+        B: ${esc(q.option_b)} |
+        C: ${esc(q.option_c)} |
+        D: ${esc(q.option_d)}
+      </div>
+
+      <div style="margin-top:7px;color:#55e7a7">
+        Correct: ${esc(q.correct_option||q.correct_answer)}
+        • ${esc(q.marks)} marks
+      </div>
+
+      <button class="danger"
+        style="margin-top:10px"
+        onclick="deleteSpecialQuestion('${q.id}','${test.id}')">
+        Delete
+      </button>
+    </div>`;
+  });
+
+  showModal(
+    "Special Test Builder — "+test.title,
+    `
+    <div class="panel">
+      <b>Schedule</b>
+      <p style="color:#999">
+        ${esc(test.start_date)} ${esc(test.start_time)}
+        →
+        ${esc(test.end_date)} ${esc(test.end_time)}
+      </p>
+    </div>
+
+    <form id="specialQuestionForm">
+
+    <div class="grid">
+
+    <div class="full">
+    <label>Question *</label>
+    <textarea id="sqQuestion" required></textarea>
+    </div>
+
+    <div>
+    <label>Option A *</label>
+    <input id="sqA" required>
+    </div>
+
+    <div>
+    <label>Option B *</label>
+    <input id="sqB" required>
+    </div>
+
+    <div>
+    <label>Option C</label>
+    <input id="sqC">
+    </div>
+
+    <div>
+    <label>Option D</label>
+    <input id="sqD">
+    </div>
+
+    <div>
+    <label>Correct Answer *</label>
+    <select id="sqCorrect">
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="C">C</option>
+      <option value="D">D</option>
+    </select>
+    </div>
+
+    <div>
+    <label>Marks</label>
+    <input id="sqMarks" type="number" value="2" min="1">
+    </div>
+
+    </div>
+
+    <button class="primary"
+      style="width:auto;margin-top:15px">
+      ADD QUESTION
+    </button>
+
+    </form>
+
+    <hr style="border-color:#292929;margin:25px 0">
+
+    <h4>Questions</h4>
+
+    ${rows || '<div class="empty">No questions yet.</div>'}
+    `
+  );
+
+  document.getElementById("specialQuestionForm")
+  .addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const questionCount=
+      safeArray(data).length;
+
+    const payload={
+
+      test_id:test.id,
+
+      question_order:
+        questionCount+1,
+
+      question_text:
+        document.getElementById("sqQuestion").value.trim(),
+
+      option_a:
+        document.getElementById("sqA").value.trim(),
+
+      option_b:
+        document.getElementById("sqB").value.trim(),
+
+      option_c:
+        document.getElementById("sqC").value.trim()
+        ||null,
+
+      option_d:
+        document.getElementById("sqD").value.trim()
+        ||null,
+
+      correct_option:
+        document.getElementById("sqCorrect").value,
+
+      correct_answer:
+        document.getElementById("sqCorrect").value,
+
+      marks:
+        Number(document.getElementById("sqMarks").value)||1
+    };
+
+    const {error}=
+      await supabaseClient
+        .from("special_test_questions")
+        .insert(payload);
+
+    if(error){
+      toast(error.message);
+      return;
+    }
+
+    const {count}=await supabaseClient
+      .from("special_test_questions")
+      .select("*",{count:"exact",head:true})
+      .eq("test_id",test.id);
+
+    const {data:questions}=await supabaseClient
+      .from("special_test_questions")
+      .select("marks")
+      .eq("test_id",test.id);
+
+    const totalMarks=safeArray(questions)
+      .reduce((sum,q)=>sum+(Number(q.marks)||0),0);
+
+    await supabaseClient
+      .from("special_tests")
+      .update({
+        total_questions:count||0,
+        total_marks:totalMarks
+      })
+      .eq("id",test.id);
+
+    toast("Special Test question added");
+
+    closeModal();
+    loadSpecialTests();
+  });
+}
+
+async function deleteSpecialQuestion(id,testId){
+
+  if(!confirm("Delete this question?"))return;
+
+  const {error}=
+    await supabaseClient
+      .from("special_test_questions")
+      .delete()
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  const {data}=await supabaseClient
+    .from("special_test_questions")
+    .select("marks")
+    .eq("test_id",testId);
+
+  const rows=safeArray(data);
+
+  await supabaseClient
+    .from("special_tests")
+    .update({
+      total_questions:rows.length,
+      total_marks:
+        rows.reduce(
+          (sum,q)=>sum+(Number(q.marks)||0),0
+        )
+    })
+    .eq("id",testId);
+
+  toast("Question deleted");
+  closeModal();
+  loadSpecialTests();
+}
+
+/* =====================================================
+   RESULTS
+===================================================== */
+
+async function loadResults(){
+
+  const target=
+    document.getElementById("resultsTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading results...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("special_test_results")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  if(!data.length){
+    target.innerHTML=
+      '<div class="empty">No special test results found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Student</th>
+    <th>Test</th>
+    <th>Marks</th>
+    <th>Total</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  data.forEach(r=>{
+
+    const declared=
+      r.is_declared===true ||
+      r.status==="declared" ||
+      r.result_status==="declared";
+
+    html+=`
+    <tr>
+      <td>${esc(r.student_id||r.student_code||"—")}</td>
+      <td>${esc(r.test_id||"—")}</td>
+      <td>${esc(r.marks??r.score??"—")}</td>
+      <td>${esc(r.total_marks??"—")}</td>
+      <td>
+        <span class="badge ${declared?"green":"yellow"}">
+          ${declared?"DECLARED":"PENDING"}
+        </span>
+      </td>
+      <td>
+        ${!declared?
+        `<button class="success"
+          onclick="declareResult('${esc(r.id)}')">
+          Declare Result
+        </button>`:""}
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+async function declareResult(id){
+
+  const {error}=
+    await supabaseClient
+      .from("special_test_results")
+      .update({
+        is_declared:true,
+        status:"declared",
+        result_status:"declared"
+      })
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Result declared");
+  loadResults();
+  loadDashboard();
+}
+
+/* =====================================================
+   NOTICES
+===================================================== */
+
+document.getElementById("noticeForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  clearMsg("noticeMsg");
+
+  try{
+
+    const payload={
+
+      title:
+        document.getElementById("noticeTitle").value.trim(),
+
+      description:
+        document.getElementById("noticeDescription").value.trim()
+        ||null,
+
+      image_url:
+        document.getElementById("noticeImage").value.trim()
+        ||null,
+
+      target_class:
+        document.getElementById("noticeClass").value
+        ||null,
+
+      target_stream:
+        document.getElementById("noticeStream").value
+        ||null,
+
+      is_published:true
+    };
+
+    const {error}=
+      await supabaseClient
+        .from("notices")
+        .insert(payload);
+
+    if(error)throw error;
+
+    setMsg(
+      "noticeMsg",
+      "Notice published successfully.",
+      "ok"
+    );
+
+    this.reset();
+
+    loadNotices();
+    loadDashboard();
+
+  }catch(err){
+
+    console.error(err);
+
+    setMsg(
+      "noticeMsg",
+      "Notice error: "+err.message
+    );
+  }
+});
+
+async function loadNotices(){
+
+  const target=
+    document.getElementById("noticesTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading notices...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("notices")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  notices=safeArray(data);
+
+  if(!notices.length){
+    target.innerHTML=
+      '<div class="empty">No notices found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Title</th>
+    <th>Class</th>
+    <th>Stream</th>
+    <th>Published</th>
+    <th>Date</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  notices.forEach(n=>{
+
+    html+=`
+    <tr>
+      <td>${esc(n.title)}</td>
+      <td>${esc(n.target_class||"All")}</td>
+      <td>${esc(n.target_stream||"All")}</td>
+      <td>
+        <span class="badge ${n.is_published?"green":"red"}">
+          ${n.is_published?"Published":"Hidden"}
+        </span>
+      </td>
+      <td>${esc(formatDate(n.created_at))}</td>
+      <td>
+        <button class="danger"
+          onclick="deleteNotice(${n.id})">
+          Delete
+        </button>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+async function deleteNotice(id){
+
+  if(!confirm("Delete this notice?"))return;
+
+  const {error}=
+    await supabaseClient
+      .from("notices")
+      .delete()
+      .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Notice deleted");
+  loadNotices();
+  loadDashboard();
+}
+
+/* =====================================================
+   SUPPORT QUERIES
+   IMPORTANT: uses query_text, NOT message
+===================================================== */
+
+async function loadQueries(){
+
+  const target=
+    document.getElementById("queriesTable");
+
+  target.innerHTML=
+    '<div class="empty">Loading support queries...</div>';
+
+  const {data,error}=
+    await supabaseClient
+      .from("support_queries")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(error){
+    target.innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+    return;
+  }
+
+  queries=safeArray(data);
+
+  if(!queries.length){
+    target.innerHTML=
+      '<div class="empty">No support queries found.</div>';
+    return;
+  }
+
+  let html=`
+  <div class="table-wrap">
+  <table>
+  <thead>
+  <tr>
+    <th>Student</th>
+    <th>Student ID</th>
+    <th>Subject</th>
+    <th>Query</th>
+    <th>Status</th>
+    <th>Date</th>
+    <th>Action</th>
+  </tr>
+  </thead><tbody>`;
+
+  queries.forEach(q=>{
+
+    html+=`
+    <tr>
+      <td>${esc(q.student_name)}</td>
+      <td>${esc(q.student_code||"—")}</td>
+      <td>${esc(q.subject||"—")}</td>
+      <td style="max-width:300px;white-space:normal">
+        ${esc(q.query_text)}
+      </td>
+      <td>
+        <span class="badge ${
+          q.status==="Resolved"
+          ?"green"
+          :q.status==="In Review"
+          ?"yellow"
+          :"red"
+        }">
+          ${esc(q.status)}
+        </span>
+      </td>
+      <td>${esc(formatDate(q.created_at))}</td>
+      <td>
+        <button class="secondary"
+          onclick='replyQuery(${JSON.stringify(q)})'>
+          Reply
+        </button>
+      </td>
+    </tr>`;
+  });
+
+  html+="</tbody></table></div>";
+
+  target.innerHTML=html;
+}
+
+function replyQuery(q){
+
+  showModal(
+    "Student Support Query",
+    `
+    <div class="panel">
+      <b>Student:</b> ${esc(q.student_name)}<br>
+      <b>Student ID:</b> ${esc(q.student_code||"—")}<br>
+      <b>Subject:</b> ${esc(q.subject||"—")}<br><br>
+      <b>Query:</b>
+      <div style="margin-top:8px;color:#aaa">
+        ${esc(q.query_text)}
+      </div>
+    </div>
+
+    <form id="replyForm">
+
+      <div class="form-group">
+        <label>Admin Reply</label>
+        <textarea id="adminReply"
+          required>${esc(q.admin_reply||"")}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select id="queryStatus">
+          <option ${q.status==="Pending"?"selected":""}>
+            Pending
+          </option>
+          <option ${q.status==="In Review"?"selected":""}>
+            In Review
+          </option>
+          <option ${q.status==="Resolved"?"selected":""}>
+            Resolved
+          </option>
+        </select>
+      </div>
+
+      <button class="primary" style="width:auto">
+        SAVE REPLY
+      </button>
+
+    </form>
+    `
+  );
+
+  document.getElementById("replyForm")
+  .addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const {error}=
+      await supabaseClient
+        .from("support_queries")
+        .update({
+          admin_reply:
+            document.getElementById("adminReply").value.trim(),
+          status:
+            document.getElementById("queryStatus").value
+        })
+        .eq("id",q.id);
+
+    if(error){
+      toast(error.message);
+      return;
+    }
+
+    toast("Reply saved");
+    closeModal();
+    loadQueries();
+    loadDashboard();
+  });
+}
+
+/* =====================================================
+   BRANDING
+===================================================== */
+
+async function loadBranding(){
+
+  try{
+
+    const {data,error}=
+      await supabaseClient.storage
+        .from("branding")
+        .list("",{
+          limit:100
+        });
+
+    if(error){
+      console.warn("Branding list:",error.message);
+      return;
+    }
+
+    const files=safeArray(data);
+
+    const logo=
+      files.find(x=>
+        /logo/i.test(x.name)
+      );
+
+    const signature=
+      files.find(x=>
+        /signature|sign/i.test(x.name)
+      );
+
+    if(logo){
+
+      const {data:url}=
+        supabaseClient.storage
+          .from("branding")
+          .getPublicUrl(logo.name);
+
+      document.getElementById("currentLogo").src=
+        url.publicUrl;
+
+      document.getElementById("loginLogo").src=
+        url.publicUrl;
+    }
+
+    if(signature){
+
+      const {data:url}=
+        supabaseClient.storage
+          .from("branding")
+          .getPublicUrl(signature.name);
+
+      document.getElementById("currentSignature").src=
+        url.publicUrl;
+    }
+
+  }catch(err){
+
+    console.warn(err);
+  }
+}
+
+async function uploadBranding(type){
+
+  const input=
+    document.getElementById(
+      type==="logo"
+      ?"logoFile"
+      :"signatureFile"
+    );
+
+  const file=input.files[0];
+
+  if(!file){
+    toast("Select a file first.");
+    return;
+  }
+
+  const extension=
+    file.name.split(".").pop().toLowerCase();
+
+  const filename=
+    type==="logo"
+    ?`official-logo.${extension}`
+    :`sonpal-signature.${extension}`;
+
+  try{
+
+    const {error:uploadError}=
+      await supabaseClient.storage
+        .from("branding")
+        .upload(
+          filename,
+          file,
+          {
+            upsert:true,
+            contentType:file.type
+          }
+        );
+
+    if(uploadError)throw uploadError;
+
+    const {data:urlData}=
+      supabaseClient.storage
+        .from("branding")
+        .getPublicUrl(filename);
+
+    const url=urlData.publicUrl;
+
+    /*
+      site_settings / website_settings schemas can differ
+      between installations, so branding is primarily stored
+      in the public branding bucket and consumed from there.
+    */
+
+    try{
+
+      await supabaseClient
+        .from("website_settings")
+        .upsert({
+          id:type,
+          value:url
+        });
+
+    }catch(_){}
+
+    try{
+
+      await supabaseClient
+        .from("site_settings")
+        .upsert({
+          key:type,
+          value:url
+        });
+
+    }catch(_){}
+
+    toast(
+      type==="logo"
+      ?"Official Logo updated successfully."
+      :"Official Signature updated successfully."
+    );
+
+    loadBranding();
+
+  }catch(err){
+
+    console.error(err);
+
+    toast(
+      "Branding upload failed: "+err.message
+    );
+  }
+}
+
+/* =====================================================
+   ACTIVITY
+===================================================== */
+
+async function loadActivity(){
+
+  const target=
+    document.getElementById("activityInfo");
+
+  if(!currentAdmin){
+    target.textContent="No active admin session.";
+    return;
+  }
+
+  target.innerHTML=`
+    <div class="grid">
+
+      <div>
+        <label>Admin Name</label>
+        <div class="card">
+          ${esc(currentAdmin.full_name)}
+        </div>
+      </div>
+
+      <div>
+        <label>Role</label>
+        <div class="card">
+          <span class="badge red">
+            ${esc(currentAdmin.role)}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <label>Admin ID</label>
+        <div class="card">
+          ${esc(currentAdmin.id)}
+        </div>
+      </div>
+
+      <div>
+        <label>Account</label>
+        <div class="card">
+          <span class="badge green">
+            ACTIVE
+          </span>
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+/* =====================================================
+   SETTINGS
+===================================================== */
+
+document.getElementById("settingsForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  clearMsg("settingsMsg");
+
+  const payload={
+    website_name:
+      document.getElementById("websiteName").value.trim(),
+
+    support_email:
+      document.getElementById("supportEmail").value.trim(),
+
+    support_mobile:
+      document.getElementById("supportMobile").value.trim(),
+
+    website_status:
+      document.getElementById("websiteStatus").value,
+
+    support_information:
+      document.getElementById("supportInfo").value.trim()
+  };
+
+  try{
+
+    /*
+      Try website_settings first.
+      The installation may use a JSON/settings schema,
+      so failure here should not crash the whole admin panel.
+    */
+
+    const {error}=
+      await supabaseClient
+        .from("website_settings")
+        .upsert({
+          id:"general",
+          ...payload
+        });
+
+    if(error)throw error;
+
+    setMsg(
+      "settingsMsg",
+      "Website settings saved.",
+      "ok"
+    );
+
+  }catch(err){
+
+    setMsg(
+      "settingsMsg",
+      "Settings error: "+err.message
+    );
+  }
+});
+
+/* =====================================================
+   INIT
+===================================================== */
+
+(async function(){
+
+  try{
+
+    const {data,error}=
+      await supabaseClient
+        .from("admin_users")
+        .select("id")
+        .limit(1);
+
+    if(error){
+      console.warn(
+        "Database check:",
+        error.message
+      );
+    }
+
+  }catch(err){
+    console.warn(err);
+  }
+
+  await checkSession();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5765 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1769aa">
+<title>TECH SUPPORT — Student Panel</title>
+<!-- Special Test Marksheet update: existing student/test/result data preserved; frontend reads declared results via secure RPC. -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Inter,Segoe UI,Arial,sans-serif;
+ background:#f4f8fc;
+ color:#172033
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.header{
+ position:sticky;
+ top:0;
+ z-index:50;
+ background:#fff;
+ border-bottom:1px solid #e3ebf4;
+ box-shadow:0 2px 12px #0b355a12
+}
+.header-inner{
+ max-width:1200px;
+ margin:auto;
+ padding:12px 18px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px
+}
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ font-weight:800;
+ color:#1769aa
+}
+.brand img{
+ width:48px;
+ height:48px;
+ object-fit:contain;
+ border-radius:10px
+}
+.brand-title{font-size:20px}
+.brand-sub{font-size:11px;color:#718096}
+
+.login-wrap{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+ background:linear-gradient(135deg,#edf7ff,#fff)
+}
+.login-card{
+ width:100%;
+ max-width:440px;
+ background:#fff;
+ border:1px solid #dbe8f3;
+ border-radius:24px;
+ padding:30px;
+ box-shadow:0 20px 55px #174c7418
+}
+.login-logo{
+ width:90px;
+ height:90px;
+ object-fit:contain;
+ display:block;
+ margin:0 auto 15px
+}
+.login-card h1{
+ text-align:center;
+ margin:0;
+ color:#125b91
+}
+.login-card .sub{
+ text-align:center;
+ color:#718096;
+ margin:7px 0 25px
+}
+
+.container{
+ max-width:1200px;
+ margin:auto;
+ padding:22px 16px 50px
+}
+.card{
+ background:#fff;
+ border:1px solid #e3ebf4;
+ border-radius:18px;
+ padding:22px;
+ box-shadow:0 8px 28px #16466b0d;
+ margin-bottom:18px
+}
+label{
+ display:block;
+ font-weight:700;
+ margin:14px 0 7px;
+ color:#334155
+}
+input,select,textarea{
+ width:100%;
+ padding:12px 13px;
+ border:1px solid #cddbea;
+ border-radius:10px;
+ outline:none;
+ background:#fff;
+ color:#172033
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#3182ce;
+ box-shadow:0 0 0 3px #3182ce18
+}
+textarea{
+ min-height:120px;
+ resize:vertical
+}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px 16px
+}
+
+.btn{
+ border:0;
+ border-radius:10px;
+ padding:12px 16px;
+ font-weight:700;
+ transition:.2s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+ transform:none
+}
+.btn-primary{background:#1769aa;color:#fff}
+.btn-secondary{background:#eaf4fc;color:#1769aa}
+.btn-danger{background:#dc3545;color:#fff}
+.btn-success{background:#16855b;color:#fff}
+.btn-light{background:#f1f5f9;color:#334155}
+.btn-full{width:100%;margin-top:18px}
+
+.link{
+ color:#1769aa;
+ font-weight:700;
+ cursor:pointer;
+ text-decoration:none
+}
+.login-links{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:16px;
+ font-size:14px
+}
+
+.alert{
+ padding:12px 14px;
+ border-radius:10px;
+ margin:12px 0;
+ font-size:14px
+}
+.alert-error{background:#fff0f0;color:#b42318}
+.alert-success{background:#ecfdf3;color:#067647}
+.alert-info{background:#eff8ff;color:#175cd3}
+.alert-warning{background:#fff8e6;color:#9a6700}
+
+.menu{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:12px;
+ margin-bottom:20px
+}
+.menu button{
+ background:#fff;
+ border:1px solid #dbe8f3;
+ color:#195b8d;
+ padding:16px;
+ border-radius:14px;
+ font-weight:750;
+ text-align:left;
+ box-shadow:0 5px 18px #123b5b08
+}
+
+.page-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+ margin-bottom:18px
+}
+.page-title h2{margin:0;color:#174f78}
+
+.dashboard-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:16px
+}
+.stat{
+ padding:20px;
+ border-radius:16px;
+ background:linear-gradient(135deg,#fff,#f5faff);
+ border:1px solid #deebf6
+}
+.stat-title{color:#64748b;font-size:14px}
+.stat-value{
+ font-size:27px;
+ font-weight:800;
+ color:#1769aa;
+ margin-top:5px
+}
+
+.profile-grid{
+ display:grid;
+ grid-template-columns:220px 1fr;
+ gap:25px
+}
+.profile-photo{
+ width:180px;
+ height:180px;
+ border-radius:20px;
+ object-fit:cover;
+ border:5px solid #edf5fb;
+ background:#f1f5f9
+}
+
+.notice{
+ border-left:4px solid #1769aa;
+ padding:15px;
+ background:#f8fbfe;
+ border-radius:10px;
+ margin-bottom:12px
+}
+.query{
+ border:1px solid #e1eaf2;
+ border-radius:13px;
+ padding:15px;
+ margin-bottom:12px
+}
+.query-status{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#eef6ff;
+ color:#1769aa;
+ font-size:12px;
+ font-weight:700
+}
+
+.modal{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:#07111dcc;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px
+}
+.modal-box{
+ width:100%;
+ max-width:760px;
+ max-height:92vh;
+ overflow:auto;
+ background:#fff;
+ border-radius:20px;
+ padding:24px
+}
+
+.document{
+ width:794px;
+ max-width:100%;
+ margin:auto;
+ background:#fff;
+ color:#111
+}
+.slip{
+ padding:35px;
+ border:2px solid #1769aa;
+ min-height:1050px
+}
+.doc-head{
+ text-align:center;
+ border-bottom:2px solid #1769aa;
+ padding-bottom:15px;
+ margin-bottom:20px
+}
+.doc-logo{
+ width:100px;
+ height:100px;
+ object-fit:contain
+}
+.signature{
+ max-width:180px;
+ max-height:70px;
+ object-fit:contain
+}
+.doc-table{
+ width:100%;
+ border-collapse:collapse;
+ margin-top:20px
+}
+.doc-table td{
+ border:1px solid #aaa;
+ padding:10px
+}
+
+.id-card{
+ width:860px;
+ max-width:100%;
+ padding:25px;
+ border:3px solid #1769aa;
+ border-radius:20px;
+ background:#fff
+}
+.id-inner{
+ display:grid;
+ grid-template-columns:150px 1fr;
+ gap:25px;
+ align-items:center
+}
+.id-photo{
+ width:140px;
+ height:165px;
+ object-fit:cover;
+ border:1px solid #bbb;
+ border-radius:10px
+}
+
+.loading{
+ position:fixed;
+ inset:0;
+ z-index:200;
+ background:#fff9;
+ display:flex;
+ justify-content:center;
+ align-items:center
+}
+.loader-box{
+ background:#fff;
+ padding:25px 30px;
+ border-radius:15px;
+ box-shadow:0 15px 50px #0002;
+ color:#1769aa;
+ font-weight:800
+}
+
+
+.result-card{
+ background:#fff;
+ border:2px solid #1769aa;
+ border-radius:14px;
+ padding:34px;
+ max-width:860px;
+ margin:auto;
+ box-shadow:0 14px 40px #16466b14;
+ color:#172033
+}
+.result-head{
+ text-align:center;
+ border-bottom:3px solid #1769aa;
+ padding-bottom:18px;
+ margin-bottom:20px
+}
+.result-logo{
+ width:82px;
+ height:82px;
+ object-fit:contain;
+ display:block;
+ margin:0 auto 8px
+}
+.result-kicker{
+ font-size:12px;
+ font-weight:800;
+ letter-spacing:1.2px;
+ color:#64748b;
+ margin-top:4px
+}
+.result-title{
+ color:#125b91;
+ margin:5px 0 0;
+ font-size:25px
+}
+.result-test-title{
+ text-align:center;
+ margin:16px 0 18px;
+ font-size:22px;
+ color:#172033
+}
+.result-section-title{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin:22px 0 10px;
+ font-size:15px;
+ color:#125b91;
+ text-transform:uppercase;
+ letter-spacing:.5px
+}
+.result-section-title:before{
+ content:"";
+ width:5px;
+ height:20px;
+ background:#1769aa;
+ border-radius:4px
+}
+.student-info-wrap{
+ display:grid;
+ grid-template-columns:120px 1fr;
+ gap:18px;
+ align-items:center;
+ margin-bottom:10px
+}
+.result-student-photo{
+ width:110px;
+ height:135px;
+ object-fit:cover;
+ border:2px solid #dbe8f3;
+ border-radius:10px;
+ background:#f8fafc
+}
+.result-table{
+ width:100%;
+ border-collapse:collapse;
+ margin:10px 0 18px;
+ overflow:hidden
+}
+.result-table td,
+.result-table th{
+ border:1px solid #d7e2ed;
+ padding:10px 12px;
+ text-align:left;
+ vertical-align:middle
+}
+.result-table th{
+ background:#f4f8fc;
+ color:#334155
+}
+.result-label{
+ width:22%;
+ background:#f8fbfe;
+ font-weight:750;
+ color:#475569
+}
+.result-value{
+ font-weight:650
+}
+.result-score{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin:10px 0 18px
+}
+.score-box{
+ border:1px solid #dbe8f3;
+ border-radius:10px;
+ padding:13px 9px;
+ text-align:center;
+ background:linear-gradient(180deg,#fff,#f8fbfe)
+}
+.score-box span{
+ display:block;
+ font-size:11px;
+ color:#64748b;
+ font-weight:750;
+ text-transform:uppercase
+}
+.score-box strong{
+ display:block;
+ margin-top:4px;
+ font-size:22px;
+ color:#1769aa
+}
+.result-highlight{
+ border:2px solid #1769aa;
+ border-radius:12px;
+ padding:14px;
+ text-align:center;
+ background:#f3f9ff;
+ margin:12px 0 18px
+}
+.result-highlight .big{
+ font-size:30px;
+ font-weight:900;
+ color:#125b91
+}
+.result-status{
+ display:inline-block;
+ padding:6px 12px;
+ border-radius:999px;
+ background:#ecfdf3;
+ color:#067647;
+ font-weight:800;
+ font-size:12px;
+ text-transform:uppercase
+}
+.verification-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+ margin-top:8px
+}
+.verification-box{
+ border:1px solid #d7e2ed;
+ border-radius:10px;
+ padding:13px;
+ min-height:100px
+}
+.verification-box .label{
+ font-size:11px;
+ color:#64748b;
+ font-weight:800;
+ text-transform:uppercase;
+ margin-bottom:8px
+}
+.signature-box{
+ min-height:88px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-end;
+ text-align:center
+}
+.signature-box img{
+ max-width:170px;
+ max-height:55px;
+ object-fit:contain;
+ margin-bottom:6px
+}
+.result-footer{
+ margin-top:25px;
+ padding-top:15px;
+ border-top:1px solid #d7e2ed;
+ display:flex;
+ justify-content:space-between;
+ gap:20px;
+ color:#64748b;
+ font-size:11px
+}
+.result-actions{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:14px
+}
+.result-note{
+ margin-top:12px;
+ text-align:center;
+ color:#64748b;
+ font-size:11px
+}
+
+.question-review{
+ border:1px solid #e2e8f0;
+ border-radius:12px;
+ padding:13px;
+ margin:9px 0
+}
+.correct{border-left:5px solid #16855b}
+.incorrect{border-left:5px solid #dc3545}
+.unanswered{border-left:5px solid #94a3b8}
+
+.locked{opacity:.85}
+
+.quiz-option{
+ display:flex;
+ gap:10px;
+ align-items:flex-start;
+ padding:11px;
+ border:1px solid #e2e8f0;
+ border-radius:10px;
+ margin:8px 0;
+ font-weight:500
+}
+.quiz-option:hover{background:#f8fbff}
+.quiz-option input{
+ width:auto;
+ margin-top:4px
+}
+.question-counter{
+ font-weight:800;
+ color:#1769aa
+}
+.test-nav{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:18px
+}
+.badge{
+ display:inline-block;
+ padding:6px 10px;
+ border-radius:20px;
+ background:#eef6ff;
+ color:#1769aa;
+ font-weight:700;
+ font-size:12px
+}
+.signature-grid{
+ display:flex;
+ gap:20px;
+ justify-content:center;
+ flex-wrap:wrap
+}
+.signature-person{
+ min-width:150px;
+ text-align:center
+}
+.signature-space{
+ min-height:72px;
+ display:flex;
+ align-items:end;
+ justify-content:center
+}
+
+@media(max-width:700px){
+ .profile-grid,.form-grid{grid-template-columns:1fr}
+ .brand-title{font-size:17px}
+ .header-inner{padding:9px 12px}
+ .container{padding:15px 10px 40px}
+ .card{padding:16px}
+ .login-card{padding:23px}
+ .id-inner{
+  grid-template-columns:1fr;
+  text-align:center
+ }
+ .id-photo{margin:auto}
+ .menu{grid-template-columns:repeat(2,1fr)}
+ .menu button{
+  padding:13px 10px;
+  font-size:13px
+ }
+ .result-score{grid-template-columns:repeat(2,1fr)}
+}
+
+@media print{
+ body{background:#fff}
+ .result-card{box-shadow:none}
+ .result-actions,.result-note{display:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading" class="loading hidden">
+ <div class="loader-box" id="loadingText">
+  कृपया प्रतीक्षा करें...
+ </div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+
+<section id="loginPage" class="login-wrap">
+
+<div class="login-card">
+
+<img id="loginLogo"
+     class="login-logo"
+     src=""
+     alt="TECH SUPPORT">
+
+<h1>TECH SUPPORT</h1>
+
+<div class="sub">Student Panel</div>
+
+<div id="loginMsg"></div>
+
+<label>Mobile Number</label>
+<input
+ id="loginMobile"
+ type="tel"
+ inputmode="numeric"
+ maxlength="10"
+ placeholder="10 अंकों का Mobile Number">
+
+<label>Password</label>
+
+<input
+ id="loginPassword"
+ type="password"
+ placeholder="Password">
+
+<button
+ id="loginButton"
+ class="btn btn-primary btn-full"
+ onclick="studentLogin()">
+
+ Login
+
+</button>
+
+<div class="login-links">
+
+<a class="link"
+   onclick="showForgotPassword()">
+Forgot Password?
+</a>
+
+<a class="link"
+   onclick="showSignupInfo()">
+New Student? Sign Up
+</a>
+
+</div>
+
+<div style="text-align:center;margin-top:20px;color:#64748b;font-size:13px">
+सहायता के लिए Helpline:
+<strong style="color:#1769aa">
++91 7340516005
+</strong>
+</div>
+
+</div>
+</section>
+
+
+<!-- ================= APP ================= -->
+
+<div id="app" class="hidden">
+
+<header class="header">
+
+<div class="header-inner">
+
+<div class="brand">
+
+<img id="headerLogo"
+     src=""
+     alt="Logo">
+
+<div>
+<div class="brand-title">
+TECH SUPPORT
+</div>
+
+<div class="brand-sub">
+Student Panel
+</div>
+
+</div>
+</div>
+
+<button
+ class="btn btn-light"
+ onclick="logout()">
+Logout
+</button>
+
+</div>
+</header>
+
+
+<main class="container">
+
+<div class="menu">
+
+<button onclick="showPage('dashboard')">
+🏠 Dashboard
+</button>
+
+<button onclick="showPage('profile')">
+👤 My Profile
+</button>
+
+<button onclick="showPage('idcard')">
+🪪 Digital ID Card
+</button>
+
+<button onclick="showPage('slip')">
+📄 Registration Slip
+</button>
+
+<button onclick="showPage('material')">
+📚 Study Material
+</button>
+
+<button onclick="showPage('quiz')">
+📝 Quiz
+</button>
+
+<button onclick="showPage('special')">
+🎯 Special Test
+</button>
+
+<button onclick="showPage('notices')">
+🔔 Notices
+</button>
+
+<button onclick="showPage('queries')">
+💬 Send Query
+</button>
+
+</div>
+
+
+<!-- DASHBOARD -->
+
+<section id="page-dashboard" class="page">
+
+<div class="page-title">
+<h2>Student Dashboard</h2>
+</div>
+
+<div class="card">
+
+<h2 id="welcomeName">
+Welcome, Student 👋
+</h2>
+
+<p style="color:#64748b">
+आपका TECH SUPPORT Student Dashboard
+</p>
+
+</div>
+
+<div class="dashboard-grid">
+
+<div class="stat">
+<div class="stat-title">Student ID</div>
+<div class="stat-value" id="dashStudentId">—</div>
+</div>
+
+<div class="stat">
+<div class="stat-title">Class</div>
+<div class="stat-value" id="dashClass">—</div>
+</div>
+
+<div class="stat">
+<div class="stat-title">Board</div>
+<div class="stat-value" id="dashBoard">—</div>
+</div>
+
+<div class="stat">
+<div class="stat-title">Stream</div>
+<div class="stat-value" id="dashStream">—</div>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- PROFILE -->
+
+<section id="page-profile" class="page hidden">
+
+<div class="page-title">
+<h2>My Profile</h2>
+</div>
+
+<div class="card">
+
+<div class="profile-grid">
+
+<div style="text-align:center">
+
+<img
+ id="profilePhoto"
+ class="profile-photo"
+ src=""
+ alt="Student Photo">
+
+<label
+ for="photoInput"
+ class="btn btn-secondary"
+ style="display:inline-block;margin-top:10px">
+
+Change Photo
+
+</label>
+
+<input
+ id="photoInput"
+ type="file"
+ accept="image/*"
+ hidden
+ onchange="changePhoto(event)">
+
+</div>
+
+
+<div>
+
+<div class="form-grid">
+
+<div>
+<label>Student ID</label>
+<input id="pStudentId" readonly>
+</div>
+
+<div>
+<label>Name</label>
+<input id="pName">
+</div>
+
+<div>
+<label>Mobile Number</label>
+<input id="pMobile" maxlength="10">
+</div>
+
+<div>
+<label>Class</label>
+<input id="pClass" readonly>
+</div>
+
+<div>
+<label>Board</label>
+<input id="pBoard" readonly>
+</div>
+
+<div>
+<label>Stream</label>
+<input id="pStream" readonly>
+</div>
+
+<div style="grid-column:1/-1">
+
+<label>Address</label>
+
+<textarea id="pAddress"></textarea>
+
+</div>
+
+</div>
+
+<button
+ class="btn btn-primary"
+ onclick="saveProfile()">
+
+Save Profile
+
+</button>
+
+<div id="profileMsg"></div>
+
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- ID CARD -->
+
+<section id="page-idcard" class="page hidden">
+
+<div class="page-title">
+
+<h2>Digital Student ID Card</h2>
+
+<button
+ class="btn btn-primary"
+ onclick="downloadIDCard()">
+
+Download ID Card
+
+</button>
+
+</div>
+
+<div class="card">
+
+<div id="idCardDocument" class="id-card">
+
+<div style="text-align:center;border-bottom:2px solid #1769aa;padding-bottom:15px">
+
+<img
+ id="idLogo"
+ class="doc-logo">
+
+<h2 style="margin:7px 0;color:#1769aa">
+TECH SUPPORT
+</h2>
+
+<div>
+STUDENT IDENTITY CARD
+</div>
+
+</div>
+
+
+<div class="id-inner" style="margin-top:25px">
+
+<img
+ id="idPhoto"
+ class="id-photo">
+
+<div>
+
+<h2 id="idName"></h2>
+
+<p>
+<strong>Student ID:</strong>
+<span id="idStudentId"></span>
+</p>
+
+<p>
+<strong>Mobile:</strong>
+<span id="idMobile"></span>
+</p>
+
+<p>
+<strong>Class:</strong>
+<span id="idClass"></span>
+</p>
+
+<p>
+<strong>Board:</strong>
+<span id="idBoard"></span>
+</p>
+
+<p>
+<strong>Stream:</strong>
+<span id="idStream"></span>
+</p>
+
+</div>
+
+</div>
+
+
+<div style="text-align:right;margin-top:30px">
+
+<img
+ id="idSignature"
+ class="signature"
+ alt="Authorized Signature">
+
+<div style="font-weight:700">
+Authorized Signature
+</div>
+
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- SLIP -->
+
+<section id="page-slip" class="page hidden">
+
+<div class="page-title">
+
+<h2>Registration Slip</h2>
+
+<button
+ class="btn btn-primary"
+ onclick="downloadSlipPDF()">
+
+Download PDF
+
+</button>
+
+</div>
+
+<div class="card">
+
+<div id="slipDocument" class="document">
+
+<div class="slip">
+
+<div class="doc-head">
+
+<img
+ id="slipLogo"
+ class="doc-logo">
+
+<h1 style="margin:8px 0;color:#1769aa">
+TECH SUPPORT
+</h1>
+
+<div>
+STUDENT REGISTRATION SLIP
+</div>
+
+</div>
+
+<table class="doc-table">
+
+<tr>
+<td><strong>Student ID</strong></td>
+<td id="slipStudentId"></td>
+</tr>
+
+<tr>
+<td><strong>Name</strong></td>
+<td id="slipName"></td>
+</tr>
+
+<tr>
+<td><strong>Mobile</strong></td>
+<td id="slipMobile"></td>
+</tr>
+
+<tr>
+<td><strong>Class</strong></td>
+<td id="slipClass"></td>
+</tr>
+
+<tr>
+<td><strong>Board</strong></td>
+<td id="slipBoard"></td>
+</tr>
+
+<tr>
+<td><strong>Stream</strong></td>
+<td id="slipStream"></td>
+</tr>
+
+<tr>
+<td><strong>Address</strong></td>
+<td id="slipAddress"></td>
+</tr>
+
+</table>
+
+<div style="margin-top:80px;display:flex;justify-content:space-between;align-items:end">
+
+<div>
+<img
+ id="slipPhoto"
+ class="id-photo">
+</div>
+
+<div style="text-align:center">
+
+<img
+ id="slipSignature"
+ class="signature">
+
+<div>
+<strong>Authorized Signature</strong>
+</div>
+
+</div>
+
+</div>
+
+<div style="margin-top:60px;text-align:center;color:#64748b;font-size:12px">
+
+This registration slip is digitally generated by TECH SUPPORT.
+
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- MATERIAL -->
+
+<section id="page-material" class="page hidden">
+
+<div class="page-title">
+<h2>Study Material</h2>
+</div>
+
+<div id="materialsList"></div>
+
+</section>
+
+
+<!-- QUIZ -->
+
+<section id="page-quiz" class="page hidden">
+
+<div class="page-title">
+<h2>Quiz</h2>
+</div>
+
+<div id="quizList"></div>
+
+<div id="quizResults"></div>
+
+</section>
+
+
+<!-- SPECIAL -->
+
+<section id="page-special" class="page hidden">
+
+<div class="page-title">
+<h2>Special Test</h2>
+</div>
+
+<div id="specialList"></div>
+
+<div id="specialResults"></div>
+
+</section>
+
+
+<!-- NOTICES -->
+
+<section id="page-notices" class="page hidden">
+
+<div class="page-title">
+<h2>Notices</h2>
+</div>
+
+<div id="noticesList"></div>
+
+</section>
+
+
+<!-- QUERIES -->
+
+<section id="page-queries" class="page hidden">
+
+<div class="page-title">
+
+<h2>Student Support</h2>
+
+<a
+ class="btn btn-secondary"
+ href="tel:+917340516005">
+
+☎ Helpline
+
+</a>
+
+</div>
+
+<div class="card">
+
+<h3>Send Query</h3>
+
+<p style="color:#64748b">
+किसी समस्या या सहायता के लिए Admin को Query भेजें।
+</p>
+
+<label>Category</label>
+
+<select id="queryCategory">
+
+<option>Technical</option>
+<option>Login</option>
+<option>Study Material</option>
+<option>Quiz</option>
+<option>Special Test</option>
+<option>Profile</option>
+<option>Other</option>
+
+</select>
+
+<label>Subject</label>
+
+<input
+ id="querySubject"
+ placeholder="Query का विषय">
+
+<label>Your Query</label>
+
+<textarea
+ id="queryText"
+ placeholder="अपनी समस्या लिखें...">
+</textarea>
+
+<button
+ class="btn btn-primary"
+ onclick="sendQuery()">
+
+Send Query
+
+</button>
+
+<div id="queryMsg"></div>
+
+</div>
+
+
+<div class="card">
+
+<h3>My Previous Queries</h3>
+
+<div id="myQueries"></div>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+
+<!-- FORGOT -->
+
+<div id="forgotModal" class="modal hidden">
+
+<div class="modal-box">
+
+<div class="page-title">
+
+<h3>Forgot Password</h3>
+
+<button
+ class="btn btn-light"
+ onclick="closeModal('forgotModal')">
+✕
+</button>
+
+</div>
+
+<p style="color:#64748b">
+अपना registered mobile number डालें।
+</p>
+
+<label>Mobile Number</label>
+
+<input
+ id="forgotMobile"
+ maxlength="10"
+ inputmode="numeric">
+
+<button
+ class="btn btn-primary btn-full"
+ onclick="forgotPassword()">
+
+Continue
+
+</button>
+
+<div id="forgotMsg"></div>
+
+<p style="margin-top:18px;color:#64748b;font-size:13px">
+
+Password recovery में सहायता के लिए
+<strong>+91 7340516005</strong>
+पर संपर्क करें।
+
+</p>
+
+</div>
+</div>
+
+
+<!-- SIGNUP -->
+
+<div id="signupModal" class="modal hidden">
+
+<div class="modal-box">
+
+<div class="page-title">
+
+<div>
+
+<h3 style="margin:0;color:#0f3d91">
+New Student Registration
+</h3>
+
+<p style="margin:8px 0;color:#64748b">
+अपना Student Account बनाने के लिए जानकारी भरें।
+</p>
+
+</div>
+
+<button
+ class="btn btn-light"
+ onclick="closeModal('signupModal')">
+
+✕
+
+</button>
+
+</div>
+
+
+<form id="studentRegistrationForm">
+
+<label>Student Name *</label>
+<input type="text" id="regName" required>
+
+<label>Mobile Number *</label>
+<input
+ type="tel"
+ id="regMobile"
+ inputmode="numeric"
+ maxlength="10"
+ required>
+
+<label>Class *</label>
+
+<select id="regClass" required>
+
+<option value="">Select Class</option>
+<option>11th</option>
+<option>12th</option>
+
+</select>
+
+<label>Board *</label>
+
+<select id="regBoard" required>
+
+<option value="">Select Board</option>
+<option>RBSE</option>
+<option>CBSE</option>
+<option>Other</option>
+
+</select>
+
+<label>Stream *</label>
+
+<select id="regStream" required>
+
+<option value="">Select Stream</option>
+<option>Arts</option>
+<option>Science</option>
+<option>Commerce</option>
+
+</select>
+
+<label>Address *</label>
+
+<textarea id="regAddress" required></textarea>
+
+<label>Set Password *</label>
+
+<input
+ type="password"
+ id="regPassword"
+ minlength="6"
+ required>
+
+<label>Profile Photo</label>
+
+<input
+ type="file"
+ id="regPhoto"
+ accept="image/png,image/jpeg,image/webp">
+
+<div
+ id="registrationMessage"
+ style="display:none;margin:12px 0;padding:10px;border-radius:8px">
+</div>
+
+<button
+ type="submit"
+ class="btn btn-primary btn-full"
+ id="registrationSubmitBtn">
+
+Create Student Account
+
+</button>
+
+</form>
+
+<div style="text-align:center;margin-top:15px;color:#64748b">
+
+Registration में समस्या हो तो
+<a href="tel:+917340516005">
+TECH SUPPORT Helpline
+</a>
+पर संपर्क करें।
+
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+/* =========================================================
+   SUPABASE
+========================================================= */
+
+const SUPABASE_URL =
+"https://dehgjivefnaeeikrnavc.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_HL4IF0LGlV1T3ACQfi6OKA_0J9tU-XY";
+
+const db =
+supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+
+/* =========================================================
+   GLOBALS
+========================================================= */
+
+let student = null;
+
+let branding = {
+ logo:null,
+ signature:null
+};
+
+let activeTest = null;
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function esc(v){
+
+ if(v===null || v===undefined)
+  return "";
+
+ return String(v)
+  .replaceAll("&","&amp;")
+  .replaceAll("<","&lt;")
+  .replaceAll(">","&gt;")
+  .replaceAll('"',"&quot;")
+  .replaceAll("'","&#039;");
+}
+
+
+function showLoading(text="कृपया प्रतीक्षा करें..."){
+
+ document.getElementById("loadingText").textContent=text;
+
+ document.getElementById("loading")
+ .classList.remove("hidden");
+}
+
+
+function hideLoading(){
+
+ document.getElementById("loading")
+ .classList.add("hidden");
+}
+
+
+function msg(id,text,type="info"){
+
+ const el=document.getElementById(id);
+
+ if(!el)return;
+
+ el.innerHTML=
+ `<div class="alert alert-${type}">
+ ${esc(text)}
+ </div>`;
+}
+
+
+function closeModal(id){
+
+ document.getElementById(id)
+ ?.classList.add("hidden");
+}
+
+
+function showForgotPassword(){
+
+ document.getElementById("forgotModal")
+ .classList.remove("hidden");
+}
+
+
+function showSignupInfo(){
+
+ document.getElementById("signupModal")
+ .classList.remove("hidden");
+}
+
+
+function emailForMobile(m){
+
+ return `${m}@students.techsupport.local`;
+}
+
+
+function formatDate(v){
+
+ if(!v)return "—";
+
+ try{
+  return new Date(v).toLocaleString("en-IN");
+ }catch{
+  return "—";
+ }
+}
+
+
+function formatSeconds(s){
+
+ s=Number(s||0);
+
+ return `${Math.floor(s/60)} min ${s%60} sec`;
+}
+
+
+/* =========================================================
+   MOBILE INPUT
+========================================================= */
+
+document
+.querySelectorAll(
+ "#loginMobile,#forgotMobile,#regMobile,#pMobile"
+)
+.forEach(i=>{
+
+ i.addEventListener(
+  "input",
+  ()=>{
+   i.value=
+   i.value
+   .replace(/\D/g,"")
+   .slice(0,10);
+  }
+ );
+
+});
+
+
+/* =========================================================
+   BRANDING
+========================================================= */
+
+async function loadBranding(){
+
+ try{
+
+  let r=
+  await db
+  .from("website_settings")
+  .select("*")
+  .limit(1)
+  .maybeSingle();
+
+  if(!r.error && r.data){
+
+   branding.logo=
+    r.data.official_logo_url ||
+    r.data.logo_url ||
+    null;
+
+   branding.signature=
+    r.data.official_signature_url ||
+    r.data.signature_url ||
+    null;
+  }
+
+
+  if(!branding.logo && !branding.signature){
+
+   r=
+   await db
+   .from("site_settings")
+   .select("*")
+   .limit(1)
+   .maybeSingle();
+
+   if(!r.error && r.data){
+
+    branding.logo=
+     r.data.official_logo_url ||
+     r.data.logo_url ||
+     null;
+
+    branding.signature=
+     r.data.official_signature_url ||
+     r.data.signature_url ||
+     null;
+   }
+  }
+
+ }catch(e){
+
+  console.warn(
+   "Branding error:",
+   e
+  );
+ }
+
+
+ [
+  "loginLogo",
+  "headerLogo",
+  "idLogo",
+  "slipLogo"
+ ].forEach(id=>{
+
+  const el=
+   document.getElementById(id);
+
+  if(el && branding.logo)
+   el.src=branding.logo;
+
+ });
+
+
+ [
+  "idSignature",
+  "slipSignature"
+ ].forEach(id=>{
+
+  const el=
+   document.getElementById(id);
+
+  if(el && branding.signature)
+   el.src=branding.signature;
+
+ });
+
+}
+
+
+/* =========================================================
+   REGISTRATION
+========================================================= */
+
+document
+.getElementById("studentRegistrationForm")
+.addEventListener(
+ "submit",
+ async function(e){
+
+  e.preventDefault();
+
+  const name=
+   regName.value.trim();
+
+  const mobile=
+   regMobile.value.trim();
+
+  const studentClass=
+   regClass.value;
+
+  const board=
+   regBoard.value;
+
+  const stream=
+   regStream.value;
+
+  const address=
+   regAddress.value.trim();
+
+  const password=
+   regPassword.value;
+
+  const photoInput=
+   regPhoto;
+
+  const button=
+   registrationSubmitBtn;
+
+  const message=
+   registrationMessage;
+
+
+  const setMessage=
+  (text,ok=false)=>{
+
+   message.style.display="block";
+
+   message.style.background=
+    ok ? "#dcfce7" : "#fee2e2";
+
+   message.style.color=
+    ok ? "#166534" : "#991b1b";
+
+   message.textContent=text;
+  };
+
+
+  if(!/^\d{10}$/.test(mobile))
+   return setMessage(
+    "कृपया 10 अंकों का सही Mobile Number दर्ज करें।"
+   );
+
+
+  if(password.length<6)
+   return setMessage(
+    "Password कम से कम 6 characters का होना चाहिए।"
+   );
+
+
+  if(
+   !name ||
+   !studentClass ||
+   !board ||
+   !stream ||
+   !address
+  )
+   return setMessage(
+    "कृपया सभी आवश्यक जानकारी भरें।"
+   );
+
+
+  try{
+
+   button.disabled=true;
+
+   button.textContent=
+    "Registration हो रहा है...";
+
+
+   const email=
+    emailForMobile(mobile);
+
+
+   const chk=
+    await db
+    .from("students")
+    .select("id")
+    .eq("mobile",mobile)
+    .maybeSingle();
+
+
+   if(chk.error)
+    throw chk.error;
+
+
+   if(chk.data)
+    throw new Error(
+     "इस Mobile Number से Student Account पहले से मौजूद है।"
+    );
+
+
+   const auth=
+    await db.auth.signUp({
+
+     email,
+
+     password,
+
+     options:{
+      data:{
+       full_name:name,
+       mobile,
+       role:"student"
+      }
+     }
+
+    });
+
+
+   if(auth.error)
+    throw auth.error;
+
+
+   if(!auth.data?.user)
+    throw new Error(
+     "Student Auth Account create नहीं हो पाया।"
+    );
+
+
+   const uid=
+    auth.data.user.id;
+
+
+   const studentId=
+    `TS-${new Date().getFullYear()}-${
+     uid.replaceAll("-","")
+     .substring(0,6)
+     .toUpperCase()
+    }`;
+
+
+   let photoUrl=null;
+
+
+   if(photoInput.files?.length){
+
+    const f=
+     photoInput.files[0];
+
+    const ext=
+     (f.name.split(".").pop()||"jpg")
+     .toLowerCase();
+
+    const path=
+     `${uid}/${Date.now()}.${ext}`;
+
+
+    const up=
+     await db
+     .storage
+     .from("student-photos")
+     .upload(
+      path,
+      f,
+      {
+       upsert:true,
+       contentType:f.type
+      }
+     );
+
+
+    if(up.error)
+     throw up.error;
+
+
+    photoUrl=
+     db.storage
+     .from("student-photos")
+     .getPublicUrl(path)
+     .data
+     .publicUrl;
+   }
+
+
+   const ins=
+    await db
+    .from("students")
+    .insert({
+
+     id:uid,
+
+     auth_user_id:uid,
+
+     student_id:studentId,
+
+     name,
+
+     mobile,
+
+     class:studentClass,
+
+     board,
+
+     stream,
+
+     address,
+
+     profile_photo_url:photoUrl,
+
+     account_status:"active"
+
+    })
+    .select()
+    .single();
+
+
+   if(ins.error)
+    throw ins.error;
+
+
+   setMessage(
+    `Registration सफल हुआ। आपका Student ID: ${studentId}`,
+    true
+   );
+
+
+   button.textContent=
+    "Registration Successful";
+
+
+   setTimeout(()=>{
+
+    closeModal("signupModal");
+
+    document
+    .getElementById(
+     "studentRegistrationForm"
+    )
+    .reset();
+
+    message.style.display="none";
+
+    button.disabled=false;
+
+    button.textContent=
+     "Create Student Account";
+
+   },2500);
+
+
+  }catch(err){
+
+   console.error(
+    "REGISTRATION ERROR",
+    err
+   );
+
+   setMessage(
+    err.message ||
+    "Registration failed."
+   );
+
+   button.disabled=false;
+
+   button.textContent=
+    "Create Student Account";
+  }
+
+ }
+);
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+async function studentLogin(){
+
+ const mobile=
+  loginMobile.value.trim();
+
+ const password=
+  loginPassword.value;
+
+ loginMsg.innerHTML="";
+
+
+ if(!/^\d{10}$/.test(mobile))
+  return msg(
+   "loginMsg",
+   "Mobile Number केवल 10 अंकों का होना चाहिए।",
+   "error"
+  );
+
+
+ if(!password)
+  return msg(
+   "loginMsg",
+   "Password डालें।",
+   "error"
+  );
+
+
+ showLoading(
+  "Account verify हो रहा है..."
+ );
+
+
+ try{
+
+  const auth=
+   await db.auth.signInWithPassword({
+
+    email:
+     emailForMobile(mobile),
+
+    password
+
+   });
+
+
+  if(auth.error)
+   throw auth.error;
+
+
+  if(!auth.data?.user)
+   throw new Error(
+    "LOGIN_FAILED"
+   );
+
+
+  const uid=
+   auth.data.user.id;
+
+
+  let r=
+   await db
+   .from("students")
+   .select("*")
+   .eq("auth_user_id",uid)
+   .maybeSingle();
+
+
+  if(r.error || !r.data){
+
+   r=
+   await db
+   .from("students")
+   .select("*")
+   .eq("id",uid)
+   .maybeSingle();
+
+  }
+
+
+  if(r.error)
+   throw r.error;
+
+
+  if(!r.data)
+   throw new Error(
+    "STUDENT_RECORD_NOT_FOUND"
+   );
+
+
+  if(
+   r.data.account_status &&
+   r.data.account_status!=="active"
+  )
+   throw new Error(
+    "ACCOUNT_INACTIVE"
+   );
+
+
+  student=r.data;
+
+
+  sessionStorage.setItem(
+   "studentLoggedIn",
+   "true"
+  );
+
+  sessionStorage.setItem(
+   "studentId",
+   student.id
+  );
+
+
+  sessionStorage.setItem(
+   "studentName",
+   student.name||""
+  );
+
+
+  await initializePanel();
+
+
+  hideLoading();
+
+
+ }catch(err){
+
+  console.error(
+   "LOGIN ERROR",
+   err
+  );
+
+  hideLoading();
+
+
+  let text=
+   "Mobile Number या Password गलत है।";
+
+
+  if(
+   err.message===
+   "STUDENT_RECORD_NOT_FOUND"
+  )
+   text=
+   "Login सफल हुआ लेकिन Student record नहीं मिला।";
+
+
+  if(
+   err.message===
+   "ACCOUNT_INACTIVE"
+  )
+   text=
+   "यह Student Account inactive है।";
+
+
+  msg(
+   "loginMsg",
+   text,
+   "error"
+  );
+
+ }
+
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+async function initializePanel(){
+
+ await loadBranding();
+
+
+ const id=
+  sessionStorage.getItem(
+   "studentId"
+  );
+
+
+ if(!id){
+
+  await logout();
+
+  return;
+ }
+
+
+ const r=
+  await db
+  .from("students")
+  .select("*")
+  .eq("id",id)
+  .maybeSingle();
+
+
+ if(r.error || !r.data){
+
+  await db.auth.signOut();
+
+  await logout();
+
+  return;
+ }
+
+
+ student=r.data;
+
+
+ document
+ .getElementById("loginPage")
+ .classList.add("hidden");
+
+
+ document
+ .getElementById("app")
+ .classList.remove("hidden");
+
+
+ populateStudent();
+
+ showPage("dashboard");
+
+
+ await Promise.allSettled([
+
+  loadNotices(),
+
+  loadMaterials(),
+
+  loadQuizzes(),
+
+  loadSpecialTests(),
+
+  loadMyQueries()
+
+ ]);
+
+}
+
+
+/* =========================================================
+   STUDENT DATA
+========================================================= */
+
+function populateStudent(){
+
+ if(!student)return;
+
+ const s=student;
+
+
+ welcomeName.textContent=
+  `Welcome, ${s.name||"Student"} 👋`;
+
+ dashStudentId.textContent=
+  s.student_id||"—";
+
+ dashClass.textContent=
+  s.class||"—";
+
+ dashBoard.textContent=
+  s.board||"—";
+
+ dashStream.textContent=
+  s.stream||"—";
+
+
+ pStudentId.value=
+  s.student_id||"";
+
+ pName.value=
+  s.name||"";
+
+ pMobile.value=
+  s.mobile||"";
+
+ pClass.value=
+  s.class||"";
+
+ pBoard.value=
+  s.board||"";
+
+ pStream.value=
+  s.stream||"";
+
+ pAddress.value=
+  s.address||"";
+
+
+ const photo=
+  s.profile_photo_url ||
+  "https://via.placeholder.com/180?text=Student";
+
+
+ profilePhoto.src=photo;
+
+ idPhoto.src=photo;
+
+ slipPhoto.src=photo;
+
+
+ idName.textContent=
+  s.name||"";
+
+ idStudentId.textContent=
+  s.student_id||"";
+
+ idMobile.textContent=
+  s.mobile||"";
+
+ idClass.textContent=
+  s.class||"";
+
+ idBoard.textContent=
+  s.board||"";
+
+ idStream.textContent=
+  s.stream||"";
+
+
+ slipStudentId.textContent=
+  s.student_id||"";
+
+ slipName.textContent=
+  s.name||"";
+
+ slipMobile.textContent=
+  s.mobile||"";
+
+ slipClass.textContent=
+  s.class||"";
+
+ slipBoard.textContent=
+  s.board||"";
+
+ slipStream.textContent=
+  s.stream||"";
+
+ slipAddress.textContent=
+  s.address||"";
+
+}
+
+
+function showPage(page){
+
+ document
+ .querySelectorAll(".page")
+ .forEach(
+  e=>e.classList.add("hidden")
+ );
+
+
+ document
+ .getElementById("page-"+page)
+ ?.classList.remove("hidden");
+
+
+ window.scrollTo({
+  top:0,
+  behavior:"smooth"
+ });
+
+}
+
+
+/* =========================================================
+   PROFILE
+========================================================= */
+
+async function saveProfile(){
+
+ if(!student)return;
+
+
+ const name=
+  pName.value.trim();
+
+ const mobile=
+  pMobile.value.trim();
+
+ const address=
+  pAddress.value.trim();
+
+
+ if(!name || !mobile || !address)
+  return msg(
+   "profileMsg",
+   "Name, Mobile और Address भरें।",
+   "error"
+  );
+
+
+ if(!/^\d{10}$/.test(mobile))
+  return msg(
+   "profileMsg",
+   "Mobile Number 10 अंकों का होना चाहिए।",
+   "error"
+  );
+
+
+ if(mobile!==student.mobile){
+
+  pMobile.value=
+   student.mobile||"";
+
+  return msg(
+   "profileMsg",
+   "Mobile Number बदलने के लिए Admin/TECH SUPPORT से संपर्क करें।",
+   "error"
+  );
+
+ }
+
+
+ showLoading(
+  "Profile save हो रही है..."
+ );
+
+
+ try{
+
+  const r=
+   await db
+   .from("students")
+   .update({
+
+    name,
+
+    address,
+
+    updated_at:
+     new Date().toISOString()
+
+   })
+   .eq("id",student.id)
+   .select()
+   .single();
+
+
+  if(r.error)
+   throw r.error;
+
+
+  student=r.data;
+
+  populateStudent();
+
+
+  msg(
+   "profileMsg",
+   "Profile सफलतापूर्वक update हो गई।",
+   "success"
+  );
+
+
+ }catch(e){
+
+  console.error(e);
+
+  msg(
+   "profileMsg",
+   "Profile update नहीं हो सकी।",
+   "error"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+async function changePhoto(ev){
+
+ const f=
+  ev.target.files[0];
+
+
+ if(!f || !student)return;
+
+
+ if(!f.type.startsWith("image/"))
+  return msg(
+   "profileMsg",
+   "केवल image file चुनें।",
+   "error"
+  );
+
+
+ showLoading(
+  "Photo upload हो रही है..."
+ );
+
+
+ try{
+
+  const ext=
+   f.name.split(".").pop()||
+   "jpg";
+
+
+  const path=
+   `${student.id}/${Date.now()}.${ext}`;
+
+
+  const u=
+   await db
+   .storage
+   .from("student-photos")
+   .upload(
+    path,
+    f,
+    {
+     upsert:true,
+     contentType:f.type
+    }
+   );
+
+
+  if(u.error)
+   throw u.error;
+
+
+  const url=
+   db.storage
+   .from("student-photos")
+   .getPublicUrl(path)
+   .data.publicUrl;
+
+
+  const r=
+   await db
+   .from("students")
+   .update({
+
+    profile_photo_url:url,
+
+    updated_at:
+     new Date().toISOString()
+
+   })
+   .eq("id",student.id)
+   .select()
+   .single();
+
+
+  if(r.error)
+   throw r.error;
+
+
+  student=r.data;
+
+  populateStudent();
+
+
+  msg(
+   "profileMsg",
+   "Profile Photo सफलतापूर्वक update हो गई।",
+   "success"
+  );
+
+
+ }catch(e){
+
+  console.error(e);
+
+  msg(
+   "profileMsg",
+   "Photo upload नहीं हो सकी।",
+   "error"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   FORGOT
+========================================================= */
+
+async function forgotPassword(){
+
+ const m=
+  forgotMobile.value.trim();
+
+
+ if(!/^\d{10}$/.test(m))
+  return msg(
+   "forgotMsg",
+   "Mobile Number 10 अंकों का होना चाहिए।",
+   "error"
+  );
+
+
+ showLoading(
+  "Account verify हो रहा है..."
+ );
+
+
+ try{
+
+  const r=
+   await db
+   .from("students")
+   .select("id,account_status")
+   .eq("mobile",m)
+   .eq("account_status","active")
+   .maybeSingle();
+
+
+  if(r.error)
+   throw r.error;
+
+
+  if(!r.data)
+   return msg(
+    "forgotMsg",
+    "इस Mobile Number से Active Student Account नहीं मिला।",
+    "error"
+   );
+
+
+  const x=
+   await db.auth.resetPasswordForEmail(
+    emailForMobile(m),
+    {
+     redirectTo:
+      window.location.href
+    }
+   );
+
+
+  if(x.error)
+   throw x.error;
+
+
+  msg(
+   "forgotMsg",
+   "Password recovery request भेज दी गई है।",
+   "success"
+  );
+
+
+ }catch(e){
+
+  console.error(e);
+
+  msg(
+   "forgotMsg",
+   "Password recovery के लिए Helpline +91 7340516005 पर संपर्क करें।",
+   "info"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   QUERY
+========================================================= */
+
+async function sendQuery(){
+
+ if(!student)return;
+
+
+ const category=
+  queryCategory.value;
+
+ const subject=
+  querySubject.value.trim();
+
+ const text=
+  queryText.value.trim();
+
+
+ if(!subject || !text)
+  return msg(
+   "queryMsg",
+   "Subject और Query दोनों भरें।",
+   "error"
+  );
+
+
+ showLoading(
+  "Query भेजी जा रही है..."
+ );
+
+
+ try{
+
+  const r=
+   await db
+   .from("support_queries")
+   .insert({
+
+    student_id:student.id,
+
+    student_code:
+     student.student_id,
+
+    student_name:
+     student.name,
+
+    category,
+
+    subject,
+
+    query_text:text,
+
+    status:"Pending"
+
+   });
+
+
+  if(r.error)
+   throw r.error;
+
+
+  querySubject.value="";
+
+  queryText.value="";
+
+
+  msg(
+   "queryMsg",
+   "आपकी Query Admin को सफलतापूर्वक भेज दी गई है।",
+   "success"
+  );
+
+
+  loadMyQueries();
+
+
+ }catch(e){
+
+  console.error(e);
+
+  msg(
+   "queryMsg",
+   "Query भेजने में समस्या हुई।",
+   "error"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+async function loadMyQueries(){
+
+ if(!student)return;
+
+
+ const box=
+  myQueries;
+
+
+ const r=
+  await db
+  .from("support_queries")
+  .select("*")
+  .eq("student_id",student.id)
+  .order(
+   "created_at",
+   {ascending:false}
+  );
+
+
+ if(r.error){
+
+  box.innerHTML=
+   `<div class="alert alert-error">
+   Queries load नहीं हो सकीं।
+   </div>`;
+
+  return;
+ }
+
+
+ if(!r.data?.length){
+
+  box.innerHTML=
+   `<div class="alert alert-info">
+   अभी कोई Query नहीं है।
+   </div>`;
+
+  return;
+ }
+
+
+ box.innerHTML=
+ r.data.map(q=>`
+
+ <div class="query">
+
+ <div style="
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap">
+
+ <strong>
+ ${esc(q.subject||"Query")}
+ </strong>
+
+ <span class="query-status">
+ ${esc(q.status||"Pending")}
+ </span>
+
+ </div>
+
+ <div style="
+ font-size:12px;
+ color:#64748b;
+ margin:7px 0">
+
+ ${esc(q.category||"Other")}
+
+ </div>
+
+ <p>
+ ${esc(q.query_text||"")}
+ </p>
+
+ ${
+ q.admin_reply
+ ?
+ `<div class="alert alert-success">
+ <strong>Admin Reply:</strong><br>
+ ${esc(q.admin_reply)}
+ </div>`
+ :
+ ""
+ }
+
+ </div>
+
+ `).join("");
+
+}
+
+
+/* =========================================================
+   NOTICES
+========================================================= */
+
+async function loadNotices(){
+
+ const box=
+  noticesList;
+
+
+ const r=
+  await db
+  .from("notices")
+  .select("*")
+  .eq("is_published",true)
+  .order(
+   "created_at",
+   {ascending:false}
+  );
+
+
+ if(r.error){
+
+  box.innerHTML=
+   `<div class="alert alert-error">
+   Notices load नहीं हो सके।
+   </div>`;
+
+  return;
+ }
+
+
+ const list=
+  (r.data||[])
+  .filter(n=>
+
+   (!n.target_class ||
+    n.target_class==="All" ||
+    n.target_class===student.class)
+
+   &&
+
+   (!n.target_stream ||
+    n.target_stream==="All" ||
+    n.target_stream===student.stream)
+
+  );
+
+
+ if(!list.length){
+
+  box.innerHTML=
+   `<div class="alert alert-info">
+   आपके Class/Stream के लिए अभी कोई Notice नहीं है।
+   </div>`;
+
+  return;
+ }
+
+
+ box.innerHTML=
+ list.map(n=>`
+
+ <div class="notice">
+
+ <h3>
+ ${esc(n.title||"Notice")}
+ </h3>
+
+ <p>
+ ${esc(n.description||"")}
+ </p>
+
+ ${
+ n.image_url
+ ?
+ `<img
+ src="${esc(n.image_url)}"
+ style="max-width:100%;border-radius:10px">`
+ :
+ ""
+ }
+
+ <small style="color:#64748b">
+ ${formatDate(n.created_at)}
+ </small>
+
+ </div>
+
+ `).join("");
+
+}
+
+
+/* =========================================================
+   MATERIAL
+========================================================= */
+
+async function loadMaterials(){
+
+ const box=
+  materialsList;
+
+
+ const r=
+  await db
+  .from("study_materials")
+  .select("*")
+  .eq("is_published",true)
+  .order(
+   "created_at",
+   {ascending:false}
+  );
+
+
+ if(r.error){
+
+  box.innerHTML=
+   `<div class="alert alert-error">
+   Study Material load नहीं हो सका।
+   </div>`;
+
+  return;
+ }
+
+
+ const list=
+  (r.data||[])
+  .filter(m=>{
+
+   const c=
+    m.target_class ||
+    m.class;
+
+   const s=
+    m.target_stream ||
+    m.stream;
+
+
+   return
+    (!c ||
+     c==="All" ||
+     c===student.class)
+    &&
+    (!s ||
+     s==="All" ||
+     s===student.stream);
+
+  });
+
+
+ if(!list.length){
+
+  box.innerHTML=
+   `<div class="alert alert-info">
+   अभी कोई Study Material उपलब्ध नहीं है।
+   </div>`;
+
+  return;
+ }
+
+
+ box.innerHTML=
+ list.map(m=>{
+
+  const u=
+   m.external_url ||
+   m.file_url ||
+   "";
+
+
+  return `
+
+  <div class="card">
+
+  <h3>
+  ${esc(m.title||"Study Material")}
+  </h3>
+
+  <p style="color:#64748b">
+  ${esc(m.subject||"")}
+  </p>
+
+  <p>
+  ${esc(m.description||"")}
+  </p>
+
+  ${
+   u
+   ?
+   `<a
+   class="btn btn-primary"
+   href="${esc(u)}"
+   target="_blank"
+   rel="noopener">
+
+   Open Material
+
+   </a>`
+   :
+   `<div class="alert alert-info">
+   Material file उपलब्ध नहीं है।
+   </div>`
+  }
+
+  </div>
+
+  `;
+
+ }).join("");
+
+}
+
+
+/* =========================================================
+   ATTEMPT LOOKUP
+========================================================= */
+
+async function findAttempt(
+ table,
+ testId
+){
+
+ const key=
+  table==="quiz_attempts"
+   ? "quiz_id"
+   : "special_test_id";
+
+
+ const r=
+  await db
+  .from(table)
+  .select("*")
+  .eq("student_id",student.id)
+  .eq(key,testId)
+  .maybeSingle();
+
+
+ if(r.error){
+
+  console.warn(
+   "Attempt lookup:",
+   r.error
+  );
+
+  return null;
+ }
+
+
+ return r.data||null;
+}
+
+
+/* =========================================================
+   QUIZ ATTEMPT INSERT
+   IMPORTANT:
+   result_status ONLY
+========================================================= */
+
+async function insertQuizAttempt(payload){
+
+ const r=
+  await db
+  .from("quiz_attempts")
+  .insert({
+
+   quiz_id:
+    payload.quiz_id,
+
+   student_id:
+    payload.student_id,
+
+   score:
+    payload.score,
+
+   total_marks:
+    payload.total_marks,
+
+   correct_answers:
+    payload.correct_answers,
+
+   incorrect_answers:
+    payload.incorrect_answers,
+
+   unanswered:
+    payload.unanswered,
+
+   percentage:
+    payload.percentage,
+
+   started_at:
+    payload.started_at,
+
+   submitted_at:
+    new Date().toISOString(),
+
+   result_status:
+    "submitted",
+
+   answers:
+    payload.answers || {}
+
+  })
+  .select()
+  .single();
+
+
+ if(r.error){
+
+  const text=
+   String(r.error.message||"")
+   .toLowerCase();
+
+
+  if(
+   r.error.code==="23505" ||
+   text.includes("duplicate") ||
+   text.includes("unique")
+  ){
+
+   const err=
+    new Error(
+     "ALREADY_ATTEMPTED"
+    );
+
+   err.code="23505";
+
+   throw err;
+  }
+
+
+  throw r.error;
+ }
+
+
+ return r.data;
+}
+
+
+/* =========================================================
+   SPECIAL ATTEMPT INSERT
+========================================================= */
+
+async function insertSpecialAttempt(payload){
+
+ const r=
+  await db
+  .from("special_test_attempts")
+  .insert({
+
+   special_test_id:
+    payload.special_test_id,
+
+   student_id:
+    payload.student_id,
+
+   score:
+    payload.score,
+
+   total_marks:
+    payload.total_marks,
+
+   correct_answers:
+    payload.correct_answers,
+
+   incorrect_answers:
+    payload.incorrect_answers,
+
+   unanswered:
+    payload.unanswered,
+
+   percentage:
+    payload.percentage,
+
+   started_at:
+    payload.started_at,
+
+   submitted_at:
+    new Date().toISOString(),
+
+   answers:
+    payload.answers || {}
+
+  })
+  .select()
+  .single();
+
+
+ if(r.error){
+
+  const text=
+   String(r.error.message||"")
+   .toLowerCase();
+
+
+  if(
+   r.error.code==="23505" ||
+   text.includes("duplicate") ||
+   text.includes("unique")
+  ){
+
+   const err=
+    new Error(
+     "ALREADY_ATTEMPTED"
+    );
+
+   err.code="23505";
+
+   throw err;
+  }
+
+
+  throw r.error;
+ }
+
+
+ return r.data;
+}
+
+
+/* =========================================================
+   QUIZ LIST
+========================================================= */
+
+async function loadQuizzes(){
+
+ const box=
+  quizList;
+
+
+ const r=
+  await db
+  .from("quizzes")
+  .select("*")
+  .eq("published",true)
+  .order(
+   "created_at",
+   {ascending:false}
+  );
+
+
+ if(r.error){
+
+  box.innerHTML=
+   `<div class="alert alert-error">
+   Quiz load नहीं हो सके।
+   </div>`;
+
+  return;
+ }
+
+
+ const list=
+  (r.data||[])
+  .filter(q=>
+
+   (!q.class ||
+    q.class==="All" ||
+    q.class===student.class)
+
+   &&
+
+   (!q.stream ||
+    q.stream==="All" ||
+    q.stream===student.stream)
+
+  );
+
+
+ if(!list.length){
+
+  box.innerHTML=
+   `<div class="alert alert-info">
+   आपके Class/Stream के लिए अभी कोई Quiz नहीं है।
+   </div>`;
+
+  return;
+ }
+
+
+ const out=[];
+
+
+ for(const q of list){
+
+  const a=
+   await findAttempt(
+    "quiz_attempts",
+    q.id
+   );
+
+
+  out.push(`
+
+  <div class="card ${a?"locked":""}">
+
+  <h3>
+  ${esc(q.title||"Quiz")}
+  </h3>
+
+  <p>
+  ${esc(q.description||"")}
+  </p>
+
+  <div style="color:#64748b">
+
+  Class:
+  ${esc(q.class||"All")}
+
+  &nbsp;|&nbsp;
+
+  Stream:
+  ${esc(q.stream||"All")}
+
+  &nbsp;|&nbsp;
+
+  Duration:
+  ${esc(q.duration_minutes||30)}
+  minutes
+
+  </div>
+
+  ${
+   a
+   ?
+
+   `
+
+   <div class="alert alert-success">
+
+   🔒 यह Quiz पहले ही attempt किया जा चुका है।
+
+   <button
+    class="btn btn-secondary"
+    onclick="showStoredQuizResult('${esc(a.id)}')">
+
+   View Result
+
+   </button>
+
+   </div>
+
+   `
+
+   :
+
+   `
+
+   <button
+    class="btn btn-primary"
+    onclick="openQuiz('${esc(q.id)}')">
+
+   Start Quiz
+
+   </button>
+
+   `
+  }
+
+  </div>
+
+  `);
+
+ }
+
+
+ box.innerHTML=
+  out.join("");
+
+}
+
+
+/* =========================================================
+   QUESTION UI
+========================================================= */
+
+function questionFields(q,i){
+
+ const options=[
+  ["A","a"],
+  ["B","b"],
+  ["C","c"],
+  ["D","d"]
+ ];
+
+
+ return `
+
+ <div class="card">
+
+ <div class="question-counter">
+
+ Question ${i+1}
+ /
+ ${activeTest.questions.length}
+
+ </div>
+
+ <h3 style="margin-top:8px">
+
+ ${esc(
+  q.question ||
+  q.question_text ||
+  ""
+ )}
+
+ </h3>
+
+
+ ${options.map(([letter,key])=>`
+
+ <label class="quiz-option">
+
+ <input
+  type="radio"
+  name="answer"
+  value="${letter}">
+
+ <span>
+
+ <strong>${letter}.</strong>
+ ${esc(
+  q["option_"+key] || ""
+ )}
+
+ </span>
+
+ </label>
+
+ `).join("")}
+
+ </div>
+
+ `;
+
+}
+
+
+/* =========================================================
+   OPEN QUIZ
+========================================================= */
+
+async function openQuiz(id){
+
+ showLoading(
+  "Quiz questions load हो रहे हैं..."
+ );
+
+
+ try{
+
+  const old=
+   await findAttempt(
+    "quiz_attempts",
+    id
+   );
+
+
+  if(old){
+
+   hideLoading();
+
+   await showStoredQuizResult(
+    old.id
+   );
+
+   return;
+  }
+
+
+  const r=
+   await db
+   .from("quiz_questions")
+   .select("*")
+   .eq("quiz_id",id)
+   .order(
+    "id",
+    {ascending:true}
+   );
+
+
+  if(r.error)
+   throw r.error;
+
+
+  if(!r.data?.length)
+   throw new Error(
+    "NO_QUESTIONS"
+   );
+
+
+  const q=
+   (
+    await db
+    .from("quizzes")
+    .select("*")
+    .eq("id",id)
+    .maybeSingle()
+   ).data || {};
+
+
+  activeTest={
+
+   type:"quiz",
+
+   id,
+
+   title:
+    q.title ||
+    "Quiz",
+
+   duration:
+    Number(
+     q.duration_minutes ||
+     30
+    ),
+
+   questions:
+    r.data,
+
+   index:0,
+
+   answers:{},
+
+   started:
+    Date.now()
+
+  };
+
+
+  renderQuestionModal();
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   e.message==="NO_QUESTIONS"
+   ?
+   "इस Quiz में अभी Questions उपलब्ध नहीं हैं।"
+   :
+   "Quiz questions load नहीं हो सके।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   OPEN SPECIAL
+========================================================= */
+
+async function openSpecialTest(id){
+
+ showLoading(
+  "Special Test questions load हो रहे हैं..."
+ );
+
+
+ try{
+
+  const old=
+   await findAttempt(
+    "special_test_attempts",
+    id
+   );
+
+
+  if(old){
+
+   hideLoading();
+
+   alert(
+    "यह Special Test पहले ही attempt किया जा चुका है।"
+   );
+
+   await loadSpecialTests();
+
+   return;
+  }
+
+
+  const r=
+   await db
+   .from("special_test_questions")
+   .select("*")
+   .eq("special_test_id",id)
+   .order(
+    "id",
+    {ascending:true}
+   );
+
+
+  if(r.error)
+   throw r.error;
+
+
+  if(!r.data?.length)
+   throw new Error(
+    "NO_QUESTIONS"
+   );
+
+
+  const t=
+   (
+    await db
+    .from("special_tests")
+    .select("*")
+    .eq("id",id)
+    .maybeSingle()
+   ).data || {};
+
+
+  activeTest={
+
+   type:"special",
+
+   id,
+
+   title:
+    t.title ||
+    "Special Test",
+
+   duration:
+    Number(
+     t.duration_minutes ||
+     30
+    ),
+
+   questions:
+    r.data,
+
+   index:0,
+
+   answers:{},
+
+   started:
+    Date.now()
+
+  };
+
+
+  renderQuestionModal();
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   e.message==="NO_QUESTIONS"
+   ?
+   "इस Special Test में Questions उपलब्ध नहीं हैं।"
+   :
+   "Special Test questions load नहीं हो सके।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   QUESTION MODAL
+========================================================= */
+
+function renderQuestionModal(){
+
+ document
+ .getElementById("activeTestModal")
+ ?.remove();
+
+
+ const q=
+  activeTest.questions[
+   activeTest.index
+  ];
+
+
+ document.body.insertAdjacentHTML(
+  "beforeend",
+
+  `
+
+  <div class="modal"
+       id="activeTestModal">
+
+  <div class="modal-box">
+
+  <div class="page-title">
+
+  <h3>
+  ${esc(activeTest.title)}
+  </h3>
+
+  <span class="badge">
+
+  ${
+   activeTest.type==="quiz"
+   ? "Quiz"
+   : "Special Test"
+  }
+
+  </span>
+
+  </div>
+
+
+  <div id="questionHost"></div>
+
+
+  <div class="test-nav">
+
+  <button
+   class="btn btn-light"
+   onclick="previousQuestion()"
+   ${
+    activeTest.index===0
+    ? "disabled"
+    : ""
+   }>
+
+   Previous
+
+  </button>
+
+
+  <button
+   class="btn btn-primary"
+   onclick="nextQuestion()">
+
+   ${
+    activeTest.index===
+    activeTest.questions.length-1
+    ?
+    "Submit Test"
+    :
+    "Next"
+   }
+
+  </button>
+
+  </div>
+
+  </div>
+
+  </div>
+
+  `
+ );
+
+
+ document.getElementById(
+  "questionHost"
+ ).innerHTML=
+  questionFields(
+   q,
+   activeTest.index
+  );
+
+
+ if(
+  activeTest.answers[q.id]
+ ){
+
+  const radio=
+   document.querySelector(
+    `input[name="answer"][value="${activeTest.answers[q.id]}"]`
+   );
+
+  if(radio)
+   radio.checked=true;
+ }
+
+}
+
+
+/* =========================================================
+   ANSWER
+========================================================= */
+
+function saveCurrentAnswer(){
+
+ if(!activeTest)return;
+
+
+ const q=
+  activeTest.questions[
+   activeTest.index
+  ];
+
+
+ const selected=
+  document.querySelector(
+   'input[name="answer"]:checked'
+  );
+
+
+ if(selected)
+  activeTest.answers[q.id]=
+   selected.value;
+
+}
+
+
+function previousQuestion(){
+
+ saveCurrentAnswer();
+
+
+ if(activeTest.index>0){
+
+  activeTest.index--;
+
+  renderQuestionModal();
+
+ }
+
+}
+
+
+async function nextQuestion(){
+
+ saveCurrentAnswer();
+
+
+ if(
+  activeTest.index<
+  activeTest.questions.length-1
+ ){
+
+  activeTest.index++;
+
+  renderQuestionModal();
+
+  return;
+ }
+
+
+ if(
+  activeTest.type==="quiz"
+ ){
+
+  await finishQuiz();
+
+ }else{
+
+  await finishSpecialTest();
+
+ }
+
+}
+
+
+/* =========================================================
+   FINISH QUIZ
+========================================================= */
+
+async function finishQuiz(){
+
+ const old=
+  await findAttempt(
+   "quiz_attempts",
+   activeTest.id
+  );
+
+
+ if(old){
+
+  document
+  .getElementById("activeTestModal")
+  ?.remove();
+
+  return showStoredQuizResult(
+   old.id
+  );
+
+ }
+
+
+ showLoading(
+  "Quiz submit हो रहा है..."
+ );
+
+
+ try{
+
+  const qs=
+   activeTest.questions;
+
+
+  let correct=0;
+
+  let answered=0;
+
+
+  const review=
+   qs.map((q,i)=>{
+
+    const selected=
+     activeTest.answers[q.id] ||
+     "";
+
+
+    const right=
+     String(
+      q.correct_answer||""
+     )
+     .trim()
+     .toUpperCase();
+
+
+    const ok=
+     selected===right;
+
+
+    if(selected)
+     answered++;
+
+
+    if(ok)
+     correct++;
+
+
+    return {
+     q,
+     i,
+     selected,
+     right,
+     ok
+    };
+
+   });
+
+
+  const total=
+   qs.length;
+
+
+  const incorrect=
+   answered-correct;
+
+
+  const unanswered=
+   total-answered;
+
+
+  const score=
+   correct*2;
+
+
+  const totalMarks=
+   total*2;
+
+
+  const percentage=
+   totalMarks
+   ?
+   Number(
+    ((score/totalMarks)*100)
+    .toFixed(2)
+   )
+   :
+   0;
+
+
+  const spent=
+   Math.max(
+    1,
+    Math.round(
+     (Date.now()-
+      activeTest.started)/1000
+    )
+   );
+
+
+  const payload={
+
+   quiz_id:
+    activeTest.id,
+
+   student_id:
+    student.id,
+
+   score,
+
+   total_marks:
+    totalMarks,
+
+   correct_answers:
+    correct,
+
+   incorrect_answers:
+    incorrect,
+
+   unanswered,
+
+   percentage,
+
+   started_at:
+    new Date(
+     activeTest.started
+    ).toISOString(),
+
+   answers:
+    activeTest.answers
+
+  };
+
+
+  let attempt;
+
+
+  try{
+
+   attempt=
+    await insertQuizAttempt(
+     payload
+    );
+
+
+  }catch(e){
+
+   if(
+    e.message===
+    "ALREADY_ATTEMPTED"
+   ){
+
+    document
+    .getElementById(
+     "activeTestModal"
+    )
+    ?.remove();
+
+
+    alert(
+     "यह Quiz पहले ही attempt किया जा चुका है।"
+    );
+
+
+    await loadQuizzes();
+
+    return;
+   }
+
+
+   throw e;
+
+  }
+
+
+  document
+  .getElementById(
+   "activeTestModal"
+  )
+  ?.remove();
+
+
+  await renderQuizResult({
+
+   attempt,
+
+   quizTitle:
+    activeTest.title,
+
+   review,
+
+   correct,
+
+   incorrect,
+
+   unanswered,
+
+   answered,
+
+   total,
+
+   marks:score,
+
+   spent,
+
+   percentage
+
+  });
+
+
+  await loadQuizzes();
+
+
+ }catch(e){
+
+  console.error(
+   "QUIZ SUBMIT ERROR:",
+   e
+  );
+
+
+  alert(
+   "Quiz result save नहीं हो सका।\n\n"+
+   (e.message||"Database error")
+  );
+
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   STORED QUIZ RESULT
+========================================================= */
+
+async function showStoredQuizResult(
+ attemptId
+){
+
+ showLoading(
+  "Result load हो रहा है..."
+ );
+
+
+ try{
+
+  const a=
+   await db
+   .from("quiz_attempts")
+   .select("*")
+   .eq("id",attemptId)
+   .maybeSingle();
+
+
+  if(a.error)
+   throw a.error;
+
+
+  if(!a.data)
+   throw new Error(
+    "RESULT_NOT_FOUND"
+   );
+
+
+  const q=
+   (
+    await db
+    .from("quizzes")
+    .select("*")
+    .eq("id",a.data.quiz_id)
+    .maybeSingle()
+   ).data || {};
+
+
+  const qr=
+   await db
+   .from("quiz_questions")
+   .select("*")
+   .eq("quiz_id",a.data.quiz_id)
+   .order(
+    "id",
+    {ascending:true}
+   );
+
+
+  if(qr.error)
+   throw qr.error;
+
+
+  const questions=
+   qr.data||[];
+
+
+  const answers=
+   a.data.answers||{};
+
+
+  const review=
+   questions.map((qq,i)=>{
+
+    const selected=
+     answers[qq.id]||"";
+
+
+    const right=
+     String(
+      qq.correct_answer||""
+     )
+     .trim()
+     .toUpperCase();
+
+
+    return {
+
+     q:qq,
+
+     i,
+
+     selected,
+
+     right,
+
+     ok:selected===right
+
+    };
+
+   });
+
+
+  const correct=
+   a.data.correct_answers ??
+   review.filter(x=>x.ok).length;
+
+
+  const total=
+   a.data.total_questions ??
+   questions.length;
+
+
+  const answered=
+   a.data.attempted_questions ??
+   Object.keys(answers).length;
+
+
+  const incorrect=
+   a.data.incorrect_answers ??
+   answered-correct;
+
+
+  const unanswered=
+   a.data.unanswered ??
+   (total-answered);
+
+
+  const marks=
+   a.data.score ??
+   correct*2;
+
+
+  const totalMarks=
+   a.data.total_marks ??
+   total*2;
+
+
+  const percentage=
+   a.data.percentage ??
+   (
+    totalMarks
+    ?
+    Number(
+     ((marks/totalMarks)*100)
+     .toFixed(2)
+    )
+    :
+    0
+   );
+
+
+  const spent=
+   a.data.spent_time_seconds ??
+   0;
+
+
+  await renderQuizResult({
+
+   attempt:a.data,
+
+   quizTitle:
+    q.title||"Quiz",
+
+   review,
+
+   correct,
+
+   incorrect,
+
+   unanswered,
+
+   answered,
+
+   total,
+
+   marks,
+
+   totalMarks,
+
+   spent,
+
+   percentage
+
+  });
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   "Result load नहीं हो सका।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   QUIZ SCORECARD
+========================================================= */
+
+async function renderQuizResult(x){
+
+ const totalMarks=
+  x.totalMarks ??
+  x.total*2;
+
+
+ const percentage=
+  x.percentage ??
+  (
+   totalMarks
+   ?
+   Number(
+    ((x.marks/totalMarks)*100)
+    .toFixed(2)
+   )
+   :
+   0
+  );
+
+
+ document.getElementById(
+  "quizResults"
+ ).innerHTML=
+
+ `
+
+ <div class="card">
+
+ <div
+  id="quizResultCard"
+  class="result-card">
+
+
+ <div class="result-head">
+
+ ${
+  branding.logo
+  ?
+  `<img
+   class="result-logo"
+   src="${esc(branding.logo)}">`
+  :
+  ""
+ }
+
+ <h2 style="color:#1769aa;margin:7px 0">
+ TECH SUPPORT
+ </h2>
+
+ <div>
+ OFFICIAL QUIZ RESULT SCORECARD
+ </div>
+
+ </div>
+
+
+ <h2 style="text-align:center">
+ ${esc(x.quizTitle)}
+ </h2>
+
+
+ <table class="result-table">
+
+ <tr>
+
+ <td><strong>Student</strong></td>
+ <td>${esc(student.name)}</td>
+
+ <td><strong>Student ID</strong></td>
+ <td>${esc(student.student_id)}</td>
+
+ </tr>
+
+
+ <tr>
+
+ <td><strong>Class</strong></td>
+ <td>${esc(student.class)}</td>
+
+ <td><strong>Stream</strong></td>
+ <td>${esc(student.stream)}</td>
+
+ </tr>
+
+ </table>
+
+
+ <div class="result-score">
+
+ <div class="score-box">
+ Correct
+ <strong>${x.correct}</strong>
+ </div>
+
+ <div class="score-box">
+ Incorrect
+ <strong>${x.incorrect}</strong>
+ </div>
+
+ <div class="score-box">
+ Unanswered
+ <strong>${x.unanswered}</strong>
+ </div>
+
+ <div class="score-box">
+ Marks
+ <strong>${x.marks}/${totalMarks}</strong>
+ </div>
+
+ </div>
+
+
+ <table class="result-table">
+
+ <tr>
+
+ <td>
+ Attempted
+ </td>
+
+ <td>
+ ${x.answered}/${x.total}
+ </td>
+
+ <td>
+ Accuracy
+ </td>
+
+ <td>
+ ${
+  x.answered
+  ?
+  Math.round(
+   x.correct/
+   x.answered*
+   100
+  )
+  :
+  0
+ }%
+ </td>
+
+ </tr>
+
+
+ <tr>
+
+ <td>
+ Percentage
+ </td>
+
+ <td>
+ ${percentage}%
+ </td>
+
+ <td>
+ Total Spent Time
+ </td>
+
+ <td>
+ ${formatSeconds(x.spent)}
+ </td>
+
+ </tr>
+
+
+ <tr>
+
+ <td>
+ Result
+ </td>
+
+ <td colspan="3">
+
+ <strong>
+ Immediately Declared
+ </strong>
+
+ </td>
+
+ </tr>
+
+ </table>
+
+
+ <h3>
+ Complete Question Analysis
+ </h3>
+
+
+ ${
+  x.review.map(v=>`
+
+  <div class="question-review ${
+   v.selected
+   ?
+   (
+    v.ok
+    ?
+    "correct"
+    :
+    "incorrect"
+   )
+   :
+   "unanswered"
+  }">
+
+  <strong>
+  Q${v.i+1}.
+  ${esc(
+   v.q.question ||
+   v.q.question_text ||
+   ""
+  )}
+  </strong>
+
+  <br>
+
+  Student Answer:
+  <strong>
+  ${esc(
+   v.selected ||
+   "Not Answered"
+  )}
+  </strong>
+
+  &nbsp; | &nbsp;
+
+  Correct Answer:
+  <strong>
+  ${esc(v.right||"—")}
+  </strong>
+
+  <br>
+
+  ${
+   v.ok
+   ?
+   `<span style="color:#16855b;font-weight:700">
+   ✓ Correct
+   </span>`
+   :
+   v.selected
+   ?
+   `<span style="color:#dc3545;font-weight:700">
+   ✕ Incorrect
+   </span>`
+   :
+   `<span style="color:#64748b;font-weight:700">
+   — Unanswered
+   </span>`
+  }
+
+  </div>
+
+  `).join("")
+ }
+
+
+ <div style="
+ display:flex;
+ justify-content:space-between;
+ align-items:end;
+ margin-top:35px;
+ gap:20px;
+ flex-wrap:wrap">
+
+ <div style="
+ color:#64748b;
+ font-size:12px">
+
+ Generated by TECH SUPPORT
+ <br>
+ ${formatDate(
+  x.attempt?.submitted_at ||
+  new Date().toISOString()
+ )}
+
+ </div>
+
+
+ <div style="text-align:center">
+
+ ${
+  branding.signature
+  ?
+  `<img
+   class="signature"
+   src="${esc(branding.signature)}">`
+  :
+  ""
+ }
+
+ <div>
+ <strong>
+ Founder
+ </strong>
+ </div>
+
+ <div>
+ Sonpal Singh
+ </div>
+
+ </div>
+
+ </div>
+
+
+ </div>
+
+
+ <div style="
+ text-align:center;
+ margin-top:12px">
+
+ <button
+  class="btn btn-primary"
+  onclick="
+   downloadResultCard(
+    'quizResultCard',
+    'QUIZ-RESULT'
+   )
+  ">
+
+ Download Scorecard
+
+ </button>
+
+ </div>
+
+ </div>
+
+ `;
+
+
+ document
+ .getElementById("quizResults")
+ .scrollIntoView({
+  behavior:"smooth"
+ });
+
+}
+
+
+/* =========================================================
+   SPECIAL TEST LIST
+========================================================= */
+
+async function loadSpecialTests(){
+
+ const box=specialList;
+
+ try{
+
+  const r=await db
+   .from("special_tests")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(r.error) throw r.error;
+
+  /*
+   * IMPORTANT:
+   * View Result is controlled by the student's declared result,
+   * not by special_tests.status. Admin can declare a result while
+   * the test row itself still says scheduled/closed/etc.
+   */
+  let resultMap=new Map();
+
+  const rr=await db.rpc("get_my_special_test_results");
+
+  if(!rr.error && Array.isArray(rr.data)){
+   rr.data.forEach(row=>{
+    if(row.result_available===true){
+     resultMap.set(String(row.test_id),row);
+    }
+   });
+  }else if(rr.error){
+   console.warn("Declared result RPC:",rr.error);
+  }
+
+  const list=(r.data||[]).filter(t=>{
+   const c=!t.class || t.class==="All" || t.class===student.class;
+   const st=!t.stream || t.stream==="All" || t.stream===student.stream;
+   const published=t.is_published===true ||
+    ["scheduled","live","closed","result_pending","result_declared"]
+     .includes(String(t.status||"").toLowerCase());
+   return c && st && published;
+  });
+
+  if(!list.length){
+   box.innerHTML=`<div class="alert alert-info">
+   अभी कोई Special Test उपलब्ध नहीं है।
+   </div>`;
+   return;
+  }
+
+  const out=[];
+
+  for(const t of list){
+
+   const a=await findAttempt("special_test_attempts",t.id);
+   const declaredResult=resultMap.get(String(t.id));
+   const status=String(t.status||"").toLowerCase();
+
+   out.push(`
+   <div class="card ${a?"locked":""}">
+
+    <h3>${esc(t.title||"Special Test")}</h3>
+
+    <p>${esc(t.description||"")}</p>
+
+    <div style="color:#64748b">
+      Class: ${esc(t.class||"All")}
+      &nbsp;|&nbsp;
+      Stream: ${esc(t.stream||"All")}
+    </div>
+
+    <p>
+      <strong>Start:</strong>
+      ${esc(t.start_date||"")} ${esc(t.start_time||"")}
+    </p>
+
+    <p>
+      <strong>End:</strong>
+      ${esc(t.end_date||"")} ${esc(t.end_time||"")}
+    </p>
+
+    ${
+      declaredResult
+      ?
+      `<div class="alert alert-success">
+        <strong>✓ Result Declared</strong><br>
+        आपका official result Admin द्वारा जारी कर दिया गया है।
+        <div style="margin-top:10px">
+          <button class="btn btn-primary"
+            onclick="showSpecialResult('${esc(declaredResult.attempt_id)}')">
+            View Result
+          </button>
+        </div>
+      </div>`
+      :
+      a
+      ?
+      `<div class="alert alert-info">
+        🔒 आपने यह Special Test attempt कर लिया है।<br>
+        Result Admin द्वारा Declare होने के बाद View Result दिखाई देगा।
+      </div>`
+      :
+      status==="live"
+      ?
+      `<button class="btn btn-primary"
+        onclick="openSpecialTest('${esc(t.id)}')">
+        Start Special Test
+      </button>`
+      :
+      `<span class="badge">${esc(t.status||"Scheduled")}</span>`
+    }
+
+   </div>`);
+  }
+
+  box.innerHTML=out.join("");
+
+ }catch(e){
+  console.error("SPECIAL TEST LIST ERROR:",e);
+  box.innerHTML=`<div class="alert alert-error">
+   Special Tests load नहीं हो सके।
+  </div>`;
+ }
+}
+
+
+/* =========================================================
+   FINISH SPECIAL TEST
+========================================================= */
+
+async function finishSpecialTest(){
+
+ const old=
+  await findAttempt(
+   "special_test_attempts",
+   activeTest.id
+  );
+
+
+ if(old){
+
+  document
+  .getElementById(
+   "activeTestModal"
+  )
+  ?.remove();
+
+
+  alert(
+   "यह Special Test पहले ही attempt किया जा चुका है।"
+  );
+
+  return;
+ }
+
+
+ showLoading(
+  "Special Test submit हो रहा है..."
+ );
+
+
+ try{
+
+  const qs=
+   activeTest.questions;
+
+
+  let correct=0;
+
+  let answered=0;
+
+
+  qs.forEach(q=>{
+
+   const selected=
+    activeTest.answers[q.id] ||
+    "";
+
+   const right=
+    String(
+     q.correct_answer||""
+    )
+    .trim()
+    .toUpperCase();
+
+
+   if(selected)
+    answered++;
+
+
+   if(selected===right)
+    correct++;
+
+  });
+
+
+  const total=
+   qs.length;
+
+
+  const incorrect=
+   answered-correct;
+
+
+  const unanswered=
+   total-answered;
+
+
+  const score=
+   correct*2;
+
+
+  const totalMarks=
+   total*2;
+
+
+  const percentage=
+   totalMarks
+   ?
+   Number(
+    ((score/totalMarks)*100)
+    .toFixed(2)
+   )
+   :
+   0;
+
+
+  const spent=
+   Math.max(
+    1,
+    Math.round(
+     (Date.now()-
+      activeTest.started)/1000
+    )
+   );
+
+
+  const payload={
+
+   special_test_id:
+    activeTest.id,
+
+   student_id:
+    student.id,
+
+   score,
+
+   total_marks:
+    totalMarks,
+
+   correct_answers:
+    correct,
+
+   incorrect_answers:
+    incorrect,
+
+   unanswered,
+
+   percentage,
+
+   started_at:
+    new Date(
+     activeTest.started
+    ).toISOString(),
+
+   answers:
+    activeTest.answers
+
+  };
+
+
+  try{
+
+   await insertSpecialAttempt(
+    payload
+   );
+
+
+  }catch(e){
+
+   if(
+    e.message===
+    "ALREADY_ATTEMPTED"
+   ){
+
+    document
+    .getElementById(
+     "activeTestModal"
+    )
+    ?.remove();
+
+
+    alert(
+     "यह Special Test पहले ही attempt किया जा चुका है।"
+    );
+
+
+    await loadSpecialTests();
+
+    return;
+   }
+
+
+   throw e;
+
+  }
+
+
+  document
+  .getElementById(
+   "activeTestModal"
+  )
+  ?.remove();
+
+
+  alert(
+   "Special Test submit हो गया।\n\n"+
+   "आपका Attempt Lock कर दिया गया है।\n"+
+   "Result Admin द्वारा Declare होने के बाद Scorecard दिखाई देगा।"
+  );
+
+
+  await loadSpecialTests();
+
+
+ }catch(e){
+
+  console.error(
+   "SPECIAL SUBMIT ERROR:",
+   e
+  );
+
+
+  alert(
+   "Special Test result save नहीं हो सका।\n\n"+
+   (e.message||"Database error")
+  );
+
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   SPECIAL RESULT
+========================================================= */
+
+async function showSpecialResult(attemptId){
+
+ showLoading("Official Marksheet load हो रही है...");
+
+ try{
+
+  /*
+   * Read the student's declared result through the secure RPC.
+   * This avoids depending on special_tests.status and prevents
+   * another student's result from being shown.
+   */
+  const rr=await db.rpc("get_my_special_test_results");
+
+  if(rr.error) throw rr.error;
+
+  const result=(rr.data||[]).find(x=>
+   String(x.attempt_id)===String(attemptId) &&
+   x.result_available===true
+  );
+
+  if(!result){
+   alert("Result अभी Admin द्वारा Declare नहीं किया गया है या उपलब्ध नहीं है।");
+   return;
+  }
+
+  const qr=await db
+   .from("special_test_questions")
+   .select("*")
+   .eq("special_test_id",result.test_id)
+   .order("id",{ascending:true});
+
+  if(qr.error) throw qr.error;
+
+  const questions=qr.data||[];
+  const attempt=(await db
+   .from("special_test_attempts")
+   .select("answers,spent_time,submitted_at,started_at")
+   .eq("id",result.attempt_id)
+   .maybeSingle()).data || {};
+
+  await renderSpecialResult({
+   result,
+   questions,
+   attempt
+  });
+
+ }catch(e){
+  console.error("SPECIAL RESULT ERROR:",e);
+  alert("Official Marksheet load नहीं हो सकी।\n\n"+(e.message||"Database error"));
+ }finally{
+  hideLoading();
+ }
+}
+
+
+/* =========================================================
+   PROFESSIONAL SPECIAL TEST MARKSHEET
+========================================================= */
+
+async function renderSpecialResult(x){
+
+ const r=x.result||{};
+ const s=student||{};
+
+ const photo=s.profile_photo_url||"";
+ const percentage=Number(r.percentage??0).toFixed(2);
+ const declaredAt=r.declared_at ? formatDate(r.declared_at) : "—";
+ const testDate=r.test_date ? new Date(r.test_date+"T00:00:00").toLocaleDateString("en-IN") : "—";
+ const spent=formatSeconds(r.spent_time);
+
+ const invName=r.invigilator_name || "—";
+ const invSig=r.invigilator_signature_url || "";
+
+ document.getElementById("specialResults").innerHTML=`
+ <div class="card">
+  <div id="specialResultCard" class="result-card">
+
+   <div class="result-head">
+    ${branding.logo ? `<img class="result-logo" src="${esc(branding.logo)}" crossorigin="anonymous" alt="TECH SUPPORT Logo">` : ""}
+    <h1 class="result-title">TECH SUPPORT</h1>
+    <div class="result-kicker">OFFICIAL SPECIAL TEST MARKSHEET</div>
+   </div>
+
+   <div class="result-test-title">${esc(r.test_title||"Special Test")}</div>
+
+   <div class="result-section-title">Student Information</div>
+
+   <div class="student-info-wrap">
+    <div>
+     ${photo
+       ? `<img class="result-student-photo" src="${esc(photo)}" crossorigin="anonymous" alt="Student Photo">`
+       : `<div class="result-student-photo" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-weight:700">PHOTO</div>`
+     }
+    </div>
+
+    <table class="result-table" style="margin:0">
+     <tr>
+      <td class="result-label">Name</td>
+      <td class="result-value">${esc(r.student_name||s.name||"—")}</td>
+      <td class="result-label">Student ID</td>
+      <td class="result-value">${esc(r.student_id||s.student_id||"—")}</td>
+     </tr>
+     <tr>
+      <td class="result-label">Class</td>
+      <td class="result-value">${esc(r.class||s.class||"—")}</td>
+      <td class="result-label">Board</td>
+      <td class="result-value">${esc(r.board||s.board||"—")}</td>
+     </tr>
+     <tr>
+      <td class="result-label">Stream</td>
+      <td class="result-value" colspan="3">${esc(r.stream||s.stream||"—")}</td>
+     </tr>
+    </table>
+   </div>
+
+   <div class="result-section-title">Test Information</div>
+   <table class="result-table">
+    <tr>
+     <td class="result-label">Test Name</td>
+     <td class="result-value">${esc(r.test_title||"—")}</td>
+     <td class="result-label">Subject</td>
+     <td class="result-value">${esc(r.subject||"—")}</td>
+    </tr>
+    <tr>
+     <td class="result-label">Test Date</td>
+     <td class="result-value">${esc(testDate)}</td>
+     <td class="result-label">Total Questions</td>
+     <td class="result-value">${esc(r.total_questions??"—")}</td>
+    </tr>
+   </table>
+
+   <div class="result-section-title">Result Analysis</div>
+
+   <div class="result-score">
+    <div class="score-box"><span>Correct</span><strong>${esc(r.correct_answers??0)}</strong></div>
+    <div class="score-box"><span>Incorrect</span><strong>${esc(r.incorrect_answers??0)}</strong></div>
+    <div class="score-box"><span>Unanswered</span><strong>${esc(r.unanswered??0)}</strong></div>
+    <div class="score-box"><span>Total Marks</span><strong>${esc(r.total_marks??0)}</strong></div>
+   </div>
+
+   <table class="result-table">
+    <tr>
+     <td class="result-label">Obtained Marks</td>
+     <td class="result-value">${esc(r.obtained_marks??0)}</td>
+     <td class="result-label">Percentage</td>
+     <td class="result-value">${esc(percentage)}%</td>
+    </tr>
+    <tr>
+     <td class="result-label">Rank</td>
+     <td class="result-value">${esc(r.rank??"—")}</td>
+     <td class="result-label">Spent Time</td>
+     <td class="result-value">${esc(spent)}</td>
+    </tr>
+   </table>
+
+   <div class="result-highlight">
+    <div style="font-size:11px;color:#64748b;font-weight:800;text-transform:uppercase">Final Score</div>
+    <div class="big">${esc(r.obtained_marks??0)} / ${esc(r.total_marks??0)}</div>
+    <div style="margin-top:5px;font-weight:800">${esc(percentage)}%</div>
+   </div>
+
+   <div class="result-section-title">Verification</div>
+
+   <div class="verification-grid">
+    <div class="verification-box">
+     <div class="label">Result Status</div>
+     <span class="result-status">${esc(r.result_status||"DECLARED")}</span>
+    </div>
+
+    <div class="verification-box">
+     <div class="label">Declaration Date</div>
+     <strong>${esc(declaredAt)}</strong>
+    </div>
+
+    <div class="verification-box">
+     <div class="label">Invigilator Name</div>
+     <strong>${esc(invName)}</strong>
+    </div>
+
+    <div class="verification-box">
+     <div class="label">Invigilator Signature</div>
+     <div class="signature-box">
+      ${invSig ? `<img src="${esc(invSig)}" crossorigin="anonymous" alt="Invigilator Signature">` : ""}
+      <strong>${esc(r.invigilator_signature_name||invName||"Invigilator")}</strong>
+     </div>
+    </div>
+
+    <div class="verification-box">
+     <div class="label">Authorized Signature</div>
+     <div class="signature-box">
+      ${branding.signature ? `<img src="${esc(branding.signature)}" crossorigin="anonymous" alt="TECH SUPPORT Authorized Signature">` : ""}
+      <strong>Founder · Sonpal Singh</strong>
+     </div>
+    </div>
+   </div>
+
+   <div class="result-footer">
+    <div>
+     <strong>TECH SUPPORT</strong><br>
+     Official Student Result Document
+    </div>
+    <div style="text-align:right">
+     Result ID: ${esc(r.result_id)}<br>
+     Generated: ${esc(formatDate(new Date().toISOString()))}
+    </div>
+   </div>
+
+  </div>
+
+  <div class="result-actions">
+   <button class="btn btn-primary" onclick="downloadSpecialMarksheetPDF()">Download Marksheet PDF</button>
+   <button class="btn btn-secondary" onclick="downloadResultCard('specialResultCard','SPECIAL-TEST-MARKSHEET')">Download Image</button>
+   <button class="btn btn-light" onclick="printSpecialMarksheet()">Print Marksheet</button>
+  </div>
+
+  <div class="result-note">यह marksheet केवल officially declared result के लिए उपलब्ध है।</div>
+ </div>
+ `;
+
+ document.getElementById("specialResults").scrollIntoView({behavior:"smooth"});
+}
+
+
+/* =========================================================
+   SPECIAL MARKSHEET PDF
+========================================================= */
+
+async function downloadSpecialMarksheetPDF(){
+ showLoading("Marksheet PDF तैयार हो रही है...");
+ try{
+  const el=document.getElementById("specialResultCard");
+  const canvas=await html2canvas(el,{scale:2,useCORS:true,backgroundColor:"#fff",logging:false});
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const pageW=210, pageH=297;
+  const margin=8;
+  const imgW=pageW-margin*2;
+  const imgH=canvas.height*imgW/canvas.width;
+  let y=margin;
+  let remaining=imgH;
+  let sourceY=0;
+  const pxPerMm=canvas.width/imgW;
+
+  while(remaining>0){
+   const sliceMm=Math.min(pageH-margin*2,remaining);
+   const slicePx=Math.round(sliceMm*pxPerMm);
+   const slice=document.createElement("canvas");
+   slice.width=canvas.width;
+   slice.height=Math.min(slicePx,canvas.height-Math.round(sourceY*pxPerMm));
+   const ctx=slice.getContext("2d");
+   ctx.fillStyle="#fff";
+   ctx.fillRect(0,0,slice.width,slice.height);
+   ctx.drawImage(canvas,0,Math.round(sourceY*pxPerMm),canvas.width,slice.height,0,0,slice.width,slice.height);
+   const data=slice.toDataURL("image/jpeg",0.95);
+   if(y>margin) pdf.addPage();
+   pdf.addImage(data,"JPEG",margin,margin,imgW,slice.height/pxPerMm);
+   sourceY+=slice.height/pxPerMm;
+   remaining-=slice.height/pxPerMm;
+   y=margin;
+  }
+
+  pdf.save(`TECH-SUPPORT-SPECIAL-TEST-MARKSHEET-${student.student_id}.pdf`);
+ }catch(e){
+  console.error(e);
+  alert("Marksheet PDF download नहीं हो सकी।\n\n"+(e.message||"PDF error"));
+ }finally{
+  hideLoading();
+ }
+}
+
+
+function printSpecialMarksheet(){
+ const el=document.getElementById("specialResultCard");
+ if(!el)return;
+ const w=window.open("","_blank","width=900,height=1000");
+ if(!w){alert("Print window open नहीं हो सकी। Browser pop-up allow करें।");return;}
+ w.document.write(`<!DOCTYPE html><html><head><title>TECH SUPPORT Marksheet</title><style>
+ body{margin:0;background:#fff;font-family:Arial,sans-serif}.result-card{max-width:none!important;border:2px solid #1769aa;padding:25px;box-shadow:none;border-radius:0}.result-logo{width:82px;height:82px;object-fit:contain;display:block;margin:0 auto 8px}.result-head{text-align:center;border-bottom:3px solid #1769aa;padding-bottom:18px;margin-bottom:20px}.result-title{color:#125b91;margin:5px 0;font-size:25px}.result-kicker{font-size:12px;font-weight:800;letter-spacing:1.2px;color:#64748b}.result-test-title{text-align:center;font-size:22px;font-weight:800;margin:16px 0}.result-section-title{font-weight:800;color:#125b91;text-transform:uppercase;margin:20px 0 8px}.student-info-wrap{display:grid;grid-template-columns:120px 1fr;gap:18px}.result-student-photo{width:110px;height:135px;object-fit:cover;border:2px solid #dbe8f3}.result-table{width:100%;border-collapse:collapse;margin:10px 0 18px}.result-table td{border:1px solid #d7e2ed;padding:9px}.result-label{background:#f8fbfe;font-weight:700}.result-score{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.score-box{border:1px solid #dbe8f3;padding:10px;text-align:center}.score-box span{display:block;font-size:10px;color:#64748b;font-weight:700}.score-box strong{font-size:20px;color:#1769aa}.result-highlight{text-align:center;border:2px solid #1769aa;padding:12px;margin:12px 0}.result-highlight .big{font-size:28px;font-weight:900;color:#125b91}.verification-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.verification-box{border:1px solid #d7e2ed;padding:12px;min-height:80px}.verification-box .label{font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:7px}.signature-box{text-align:center;min-height:65px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.signature-box img{max-width:170px;max-height:55px;object-fit:contain}.result-footer{margin-top:20px;padding-top:12px;border-top:1px solid #d7e2ed;display:flex;justify-content:space-between;font-size:10px;color:#64748b}@page{size:A4;margin:8mm}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${el.outerHTML}</body></html>`);
+ w.document.close();
+ w.focus();
+ setTimeout(()=>w.print(),500);
+}
+
+
+/* =========================================================
+   DOWNLOAD SCORECARD
+========================================================= */
+
+async function downloadResultCard(
+ id,
+ prefix
+){
+
+ showLoading(
+  "Scorecard तैयार हो रहा है..."
+ );
+
+
+ try{
+
+  const el=
+   document.getElementById(id);
+
+
+  const canvas=
+   await html2canvas(
+    el,
+    {
+     scale:2,
+     useCORS:true,
+     backgroundColor:"#fff"
+    }
+   );
+
+
+  const a=
+   document.createElement("a");
+
+
+  a.download=
+   `TECH-SUPPORT-${prefix}-${student.student_id}.png`;
+
+
+  a.href=
+   canvas.toDataURL(
+    "image/png"
+   );
+
+
+  a.click();
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   "Scorecard download नहीं हो सका।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   ID CARD
+========================================================= */
+
+async function downloadIDCard(){
+
+ if(!student)return;
+
+
+ showLoading(
+  "ID Card तैयार हो रहा है..."
+ );
+
+
+ try{
+
+  const canvas=
+   await html2canvas(
+    idCardDocument,
+    {
+     scale:3,
+     useCORS:true,
+     backgroundColor:"#fff"
+    }
+   );
+
+
+  const a=
+   document.createElement("a");
+
+
+  a.download=
+   `TECH-SUPPORT-ID-CARD-${student.student_id}.png`;
+
+
+  a.href=
+   canvas.toDataURL(
+    "image/png"
+   );
+
+
+  a.click();
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   "ID Card download नहीं हो सका।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   REGISTRATION SLIP PDF
+========================================================= */
+
+async function downloadSlipPDF(){
+
+ if(!student)return;
+
+
+ showLoading(
+  "Registration Slip PDF तैयार हो रही है..."
+ );
+
+
+ try{
+
+  const canvas=
+   await html2canvas(
+    slipDocument,
+    {
+     scale:2,
+     useCORS:true,
+     backgroundColor:"#fff"
+    }
+   );
+
+
+  const img=
+   canvas.toDataURL(
+    "image/png"
+   );
+
+
+  const {
+   jsPDF
+  }=window.jspdf;
+
+
+  const pdf=
+   new jsPDF(
+    "p",
+    "mm",
+    "a4"
+   );
+
+
+  const h=
+   canvas.height*
+   210/
+   canvas.width;
+
+
+  let left=h;
+
+  let pos=0;
+
+
+  pdf.addImage(
+   img,
+   "PNG",
+   0,
+   pos,
+   210,
+   h
+  );
+
+
+  left-=297;
+
+
+  while(left>0){
+
+   pos=
+    left-h;
+
+   pdf.addPage();
+
+   pdf.addImage(
+    img,
+    "PNG",
+    0,
+    pos,
+    210,
+    h
+   );
+
+   left-=297;
+
+  }
+
+
+  pdf.save(
+   `TECH-SUPPORT-REGISTRATION-SLIP-${student.student_id}.pdf`
+  );
+
+
+ }catch(e){
+
+  console.error(e);
+
+  alert(
+   "Registration Slip PDF नहीं बन सकी।"
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+}
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+async function logout(){
+
+ try{
+
+  await db.auth.signOut();
+
+ }catch(e){}
+
+
+ sessionStorage.clear();
+
+ student=null;
+
+ document
+ .getElementById("app")
+ .classList.add("hidden");
+
+
+ document
+ .getElementById("loginPage")
+ .classList.remove("hidden");
+
+
+ loginPassword.value="";
+
+ loginMobile.value="";
+
+ loginMsg.innerHTML="";
+
+
+}
+
+
+/* =========================================================
+   AUTH SESSION
+   Browser-specific login नहीं
+========================================================= */
+
+(async()=>{
+
+ try{
+
+  await loadBranding();
+
+
+  const {
+   data
+  }=
+   await db.auth.getSession();
+
+
+  if(data?.session?.user){
+
+   const uid=
+    data.session.user.id;
+
+
+   const r=
+    await db
+    .from("students")
+    .select("*")
+    .eq("auth_user_id",uid)
+    .maybeSingle();
+
+
+   if(
+    !r.error &&
+    r.data &&
+    r.data.account_status==="active"
+   ){
+
+    student=r.data;
+
+
+    sessionStorage.setItem(
+     "studentLoggedIn",
+     "true"
+    );
+
+
+    sessionStorage.setItem(
+     "studentId",
+     student.id
+    );
+
+
+    await initializePanel();
+
+   }
+
+  }
+
+
+ }catch(e){
+
+  console.error(
+   "STARTUP ERROR:",
+   e
+  );
+
+ }finally{
+
+  hideLoading();
+
+ }
+
+})();
+
+
+/* =========================================================
+   AUTH STATE LISTENER
+========================================================= */
+
+db.auth.onAuthStateChange(
+ async(event,session)=>{
+
+  if(
+   event==="SIGNED_OUT"
+  ){
+
+   if(student){
+
+    student=null;
+
+    document
+    .getElementById("app")
+    .classList.add("hidden");
+
+    document
+    .getElementById("loginPage")
+    .classList.remove("hidden");
+
+   }
+
+  }
+
+ }
+);
+
+</script>
+
+</body>
+</html>
